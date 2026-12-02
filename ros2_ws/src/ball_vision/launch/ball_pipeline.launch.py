@@ -19,11 +19,13 @@ def generate_launch_description():
         "paused": "false", "loop": "true", "fps": "30.0", "trace_dir": "",
         "subscription_depth": "10", "pending_policy": "inline", "simulated_delay_ms": "0",
         "valid_age_ms": "100.0", "snapshot_input": "false", "review": "false",
+        "use_video_source": "true", "use_live_age": "true",
     }
     trace_dir = arg("trace_dir", str)
     return LaunchDescription([
         *[DeclareLaunchArgument(key, default_value=value) for key, value in args.items()],
         Node(package="ball_vision", executable="video_source", output="screen",
+             condition=IfCondition(LaunchConfiguration("use_video_source")),
              parameters=[{"video": arg("video", str), "fps": arg("fps", float),
                           "paused": arg("paused", bool), "loop": arg("loop", bool),
                           "trace_dir": trace_dir}]),
@@ -36,7 +38,8 @@ def generate_launch_description():
              }]),
         Node(package="ball_vision", executable="preview", output="screen",
              parameters=[{"valid_age_ms": arg("valid_age_ms", float), "trace_dir": trace_dir,
-                          "snapshot_input": arg("snapshot_input", bool)}]),
+                          "snapshot_input": arg("snapshot_input", bool),
+                          "use_live_age": arg("use_live_age", bool)}]),
         Node(package="ball_vision", executable="review", output="screen",
              condition=IfCondition(LaunchConfiguration("review"))),
     ])

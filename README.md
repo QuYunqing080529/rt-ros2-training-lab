@@ -19,6 +19,70 @@ ros2 launch ball_vision ball_pipeline.launch.py video:="$PWD/assets/clip_a.mp4"
 
 缺少工具时可用 APT 安装 `python3-rosdep` 和 `python3-colcon-common-extensions`。首次使用 rosdep 时先运行 `sudo rosdep init`，再运行 `rosdep update --rosdistro jazzy`。图形巡检可用 `ros-jazzy-rqt-graph` 和 `ros-jazzy-rqt-image-view`。每个新终端先加载本工作空间的 `install/setup.bash`。如果与别的实验互相发现，给本实验所有终端使用相同、独立的 `ROS_DOMAIN_ID`，结束一题后停止本题节点再开下一题。
 
+## 两种供图模式
+
+视频模式（默认，旧命令行为不变）：
+
+```bash
+cd ~/rt_vision/rt-ros2-training-lab
+source /opt/ros/jazzy/setup.bash
+source ros2_ws/install/setup.bash
+ros2 launch ball_vision ball_pipeline.launch.py video:="$PWD/assets/clip_a.mp4"
+```
+
+`use_video_source` 默认为 `true`，所以旧的视频模式命令完全不用改。
+
+录包模式：终端 1 启动链路，终端 2 回放录包：
+
+```bash
+# 终端 1
+cd ~/rt_vision/rt-ros2-training-lab
+source /opt/ros/jazzy/setup.bash
+source ros2_ws/install/setup.bash
+ros2 launch ball_vision ball_pipeline.launch.py \
+  use_video_source:=false use_live_age:=false
+```
+
+```bash
+# 终端 2
+cd ~/rt_vision/rt-ros2-training-lab
+source /opt/ros/jazzy/setup.bash
+source ros2_ws/install/setup.bash
+ros2 bag record -s mcap -o runs/replay_results --topics /ball/detection
+```
+
+```bash
+# 终端 3
+cd ~/rt_vision/rt-ros2-training-lab
+source /opt/ros/jazzy/setup.bash
+source ros2_ws/install/setup.bash
+ros2 bag play assets/reference_bag --topics /camera/image_raw --rate 0.5 --delay 3
+```
+
+- `--rate 0.5`：输入是 30 FPS，慢机器按默认倍率回放时检测端和录制端容易丢帧；半速回放给订阅、检测和落盘留出时间。
+- `--delay 3`：给检测节点留出发现回放发布者的时间，避免第一条原图在 DDS 匹配完成前被丢掉。
+
+- `use_video_source:=false`：不启动 `/video_source`，让录包成为 `/camera/image_raw` 的唯一发布者。
+- `--topics /camera/image_raw`：必须只回放原图。否则 `/rosbag2_player` 会把录包里的参考 `/ball/detection` 也发布出来，使该话题同时有 `detector` 和 `/rosbag2_player` 两个发布者，预览端还会收到旧参考结果而不是检测节点新生成的结果。
+- `use_live_age:=false`：录包使用固定历史时间戳，`preview` 用系统时钟减 stamp 计算年龄，不关闭会持续判 `STALE`、有效计数不增长；该参数必须在启动时传入，因为 `preview` 在构造时只读取一次。
+
+## 原图发布者与检测链路
+
+```mermaid
+flowchart LR
+  VS["/video_source<br/>视频模式"] -->|/camera/image_raw| DET["/detector"]
+  BP["/rosbag2_player<br/>录包模式<br/>--topics /camera/image_raw"] -->|/camera/image_raw| DET
+  DET -->|/ball/detection| PREV["/preview"]
+```
+
+两种模式互斥：视频模式由 `/video_source` 发布原图，录包模式由 `/rosbag2_player` 发布原图，同一时刻只有一个发布者。核验：
+
+```bash
+ros2 topic info /camera/image_raw -v
+```
+
+视频模式应看到 `Publisher count: 1`、`Node name: video_source`；录包模式应看到 `Publisher count: 1`、`Node name: rosbag2_player`。
+
 ## 任务一　替换视觉链路的输入源
 
 上面的启动入口已经提供视频模式。预置录包为 `assets/reference_bag`，其中包含片段 A 的原图和参考检测结果。用 `ros2 bag info assets/reference_bag` 查看话题。回放只提供原图，重新生成的检测结果另录成一个 MCAP 包，可用下列脚本核对。
@@ -26,6 +90,16 @@ ros2 launch ball_vision ball_pipeline.launch.py video:="$PWD/assets/clip_a.mp4"
 ```bash
 python3 ros2_ws/scripts/compare_replay.py assets/reference_bag runs/replay_results
 ```
+
+按帧号导出原图并核对检测消息：
+
+```bash
+python3 ros2_ws/scripts/export_frames.py assets/reference_bag \
+  --frames 80,94,104 --out submission/task01-frames \
+  --detections runs/replay_results
+```
+
+脚本只按 `assets/reference_frames.csv` 的 `frame,stamp_ns` 匹配，不会用 `frame/30` 推算时间戳；导出图与 `frames.csv` 写在 `--out` 目录。PNG 只证明画面，检测结果必须以 `--detections` 打出的 `frame=... detections=... boxes=[...]` 为准；该 stamp 没有消息时会明确打印 `message missing`。
 
 接口约定为 `/camera/image_raw` 的 `sensor_msgs/msg/Image` 和 `/ball/detection` 的 `vision_msgs/msg/Detection2DArray`，供图和检测结果使用同一份源图时间戳与坐标系名。回放的历史时间戳仍用于配对，回放模式可通过预览节点的 `use_live_age` 参数关闭实时年龄判定。
 
