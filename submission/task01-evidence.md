@@ -9,7 +9,7 @@ git rev-parse HEAD
 ```
 
 ```text
-3c9d49034aaa1ab85616e12eea07c0dad3808556
+05ec568b1d3c2444c20ba302dbcc5b08de249360
 ```
 
 ```bash
@@ -28,10 +28,7 @@ git status --short
 
 ```text
  M submission/task01-evidence.md
- M submission/task01-frames/frames.csv
-?? submission/task01-frames/frame_080_marked.png
-?? submission/task01-frames/frame_094_marked.png
-?? submission/task01-frames/frame_104_marked.png
+ M submission/task02-evidence.md
 ```
 
 说明：本文件生成时会被改写，因此 `git status --short` 会显示它自身被修改；判断代码工作区是否干净请看上面 `git diff --stat HEAD -- ':!submission'` 是否为空。
@@ -61,7 +58,7 @@ colcon build --merge-install --symlink-install
 ### 启动命令
 
 ```bash
-ros2 launch ball_vision ball_pipeline.launch.py video:="$PWD/assets/clip_a.mp4"
+ros2 launch ball_vision ball_pipeline.launch.py config:=/home/QYQ/rt_vision/rt-ros2-training-lab/ros2_ws/install/share/ball_vision/config/competition.yaml video:="$PWD/assets/clip_a.mp4"
 ```
 
 ```bash
@@ -88,7 +85,7 @@ Node namespace: /
 Topic type: sensor_msgs/msg/Image
 Topic type hash: RIHS01_d31d41a9a4c4bc8eae9be757b0beed306564f7526c88ea6a4588fb9582527d47
 Endpoint type: PUBLISHER
-GID: 01.0f.f4.d1.52.4f.c9.5b.00.00.00.00.00.00.13.03
+GID: 01.0f.f4.d1.91.96.64.f8.00.00.00.00.00.00.13.03
 QoS profile:
   Reliability: BEST_EFFORT
   History (Depth): UNKNOWN
@@ -105,7 +102,7 @@ Node namespace: /
 Topic type: sensor_msgs/msg/Image
 Topic type hash: RIHS01_d31d41a9a4c4bc8eae9be757b0beed306564f7526c88ea6a4588fb9582527d47
 Endpoint type: SUBSCRIPTION
-GID: 01.0f.f4.d1.53.4f.41.ea.00.00.00.00.00.00.15.04
+GID: 01.0f.f4.d1.92.96.bd.24.00.00.00.00.00.00.15.04
 QoS profile:
   Reliability: BEST_EFFORT
   History (Depth): UNKNOWN
@@ -133,12 +130,14 @@ ros2 topic info -v /camera/image_raw | grep -c 'Endpoint type: PUBLISHER'
 1
 ```
 
+`video launch` rc=0
+
 ## 3. 录包模式
 
 ### 启动命令
 
 ```bash
-ros2 launch ball_vision ball_pipeline.launch.py use_video_source:=false use_live_age:=false
+ros2 launch ball_vision ball_pipeline.launch.py config:=/home/QYQ/rt_vision/rt-ros2-training-lab/ros2_ws/install/share/ball_vision/config/competition.yaml use_video_source:=false use_live_age:=false
 ```
 
 ### 回放命令
@@ -173,7 +172,7 @@ Node namespace: /
 Topic type: sensor_msgs/msg/Image
 Topic type hash: RIHS01_d31d41a9a4c4bc8eae9be757b0beed306564f7526c88ea6a4588fb9582527d47
 Endpoint type: SUBSCRIPTION
-GID: 01.0f.f4.d1.fa.4f.db.3c.00.00.00.00.00.00.15.04
+GID: 01.0f.f4.d1.57.97.19.17.00.00.00.00.00.00.15.04
 QoS profile:
   Reliability: BEST_EFFORT
   History (Depth): UNKNOWN
@@ -217,7 +216,7 @@ Node namespace: /
 Topic type: sensor_msgs/msg/Image
 Topic type hash: RIHS01_d31d41a9a4c4bc8eae9be757b0beed306564f7526c88ea6a4588fb9582527d47
 Endpoint type: PUBLISHER
-GID: 01.0f.f4.d1.96.50.33.31.00.00.00.00.00.00.14.03
+GID: 01.0f.f4.d1.03.98.0f.83.00.00.00.00.00.00.14.03
 QoS profile:
   Reliability: RELIABLE
   History (Depth): UNKNOWN
@@ -234,7 +233,7 @@ Node namespace: /
 Topic type: sensor_msgs/msg/Image
 Topic type hash: RIHS01_d31d41a9a4c4bc8eae9be757b0beed306564f7526c88ea6a4588fb9582527d47
 Endpoint type: SUBSCRIPTION
-GID: 01.0f.f4.d1.fa.4f.db.3c.00.00.00.00.00.00.15.04
+GID: 01.0f.f4.d1.57.97.19.17.00.00.00.00.00.00.15.04
 QoS profile:
   Reliability: BEST_EFFORT
   History (Depth): UNKNOWN
@@ -267,13 +266,19 @@ grep -m1 'subscription_depth' runs/verify_bag_launch.log
 ```
 
 ```text
-[detector-1] [INFO] [1796223023.301000882] [detector]: subscription_depth=10 pending_policy=inline
+[detector-1] [INFO] [1796224822.571143809] [detector]: subscription_depth=10 pending_policy=inline
 ```
 
 说明：
 
 - 播放期间的 `/rosbag2_recorder` 只订阅 `/ball/detection`，不发布原图；`/camera/image_raw` 的唯一发布者是 `/rosbag2_player`。
 - `ros2 topic info -v` 中的 `History (Depth): UNKNOWN` 是 CLI 显示限制，真实订阅深度见检测节点启动日志的 `subscription_depth=10`。
+
+`bag play` rc=0
+
+`bag record` rc=0
+
+`bag launch` rc=0
 
 ## 4. 时间戳配对
 
@@ -288,6 +293,8 @@ Result stamps without recorded raw frame: original=0, replay=0
 Paired stamps: 116, empty/non-empty mismatches: 0
 Maximum paired box coordinate/size difference: 0 px
 ```
+
+`compare_replay.py` rc=0
 
 ## 5. 三帧证据
 
@@ -310,6 +317,8 @@ frame=104 stamp_ns=1700000003466666666 detections=1 boxes=[(47.0, 111.0, 70.0, 7
 Exported 3/3 frames to submission/task01-frames
 ```
 
+`export_frames.py` rc=0
+
 | frame | stamp_ns | detections | PNG |
 | --- | --- | --- | --- |
 | 80 | 1700000002666666666 | 1 | submission/task01-frames/frame_080.png |
@@ -321,11 +330,11 @@ PNG 只证明画面；第 94 帧的检测结果以第 5 节 `--detections` 的�
 ## 6. 复跑命令
 
 ```bash
-ros2 launch ball_vision ball_pipeline.launch.py video:="$PWD/assets/clip_a.mp4"
+ros2 launch ball_vision ball_pipeline.launch.py config:=/home/QYQ/rt_vision/rt-ros2-training-lab/ros2_ws/install/share/ball_vision/config/competition.yaml video:="$PWD/assets/clip_a.mp4"
 ```
 
 ```bash
-ros2 launch ball_vision ball_pipeline.launch.py use_video_source:=false use_live_age:=false
+ros2 launch ball_vision ball_pipeline.launch.py config:=/home/QYQ/rt_vision/rt-ros2-training-lab/ros2_ws/install/share/ball_vision/config/competition.yaml use_video_source:=false use_live_age:=false
 ros2 bag play assets/reference_bag --topics /camera/image_raw --rate 0.5 --delay 3
 ```
 
