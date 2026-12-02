@@ -48,6 +48,6 @@ colcon build --merge-install --symlink-install
 
 ## 备注
 
-- 任务一取证固定使用比赛配置 `competition.yaml`（`minimum_fill=0.588`），与 `assets/reference_bag` 同参数。
+- 任务一取证固定使用比赛配置 `competition.yaml`（`minimum_fill=0.58`），与 `assets/reference_bag` 同参数。
 - 任务四 benchmark 不传 `config`，使用安装后的 `config/debug.yaml`（`minimum_fill=0.58`）；该阈值已写入 `submission/task04-evidence.md` 第 1 节。
 - 运行时配置、launch 与服务/动作协议均未改动 `detection.py` 的算法和 `preview.py` 的状态机语义。

@@ -89,7 +89,7 @@ ros2 topic info /camera/image_raw -v
 
 上面的启动入口已经提供视频模式。预置录包为 `assets/reference_bag`，其中包含片段 A 的原图和参考检测结果。用 `ros2 bag info assets/reference_bag` 查看话题。回放只提供原图，重新生成的检测结果另录成一个 MCAP 包，可用下列脚本核对。
 
-任务一取证固定使用 `config=$PWD/ros2_ws/install/share/ball_vision/config/competition.yaml`（`minimum_fill=0.588`），与 `assets/reference_bag` 的参考结果同参数；调试配置的 `0.5` 只用于调参观察，不用于任务一取证。
+任务一取证固定使用 `config=$PWD/ros2_ws/install/share/ball_vision/config/competition.yaml`（`minimum_fill=0.58`），与 `assets/reference_bag` 的参考结果同参数；调试配置与比赛同基线 0.58，调参只在调试配置下做，不用于任务一取证。
 
 > 本节手动流程沿用 `runs/replay_results`；自动证据脚本使用 `runs/verify_replay_results`，两者独立，不要混用。
 
@@ -115,23 +115,23 @@ python3 ros2_ws/scripts/export_frames.py assets/reference_bag \
 
 ## 任务二　参数配置错误的检测与诊断
 
-比赛基线阈值为 `minimum_fill: 0.58`；调试配置 `config/debug.yaml` 使用更宽松的 `0.5`，便于观察检测框。从以下入口加载指定文件：
+比赛基线阈值为 `minimum_fill: 0.58`；调试配置 `config/debug.yaml` 使用同一基线 `0.58`；调参时在调试模式下把阈值改大做对照。从以下入口加载指定文件：
 
 ```bash
 ros2 launch ball_vision ball_pipeline.launch.py video:="$PWD/assets/clip_a.mp4" config:="$PWD/cases/params/explicit_default.yaml"
 ```
 
-`cases/params/` 提供显式合法值、节点名错配、类型错误三份验收输入。比赛与调试配置的区分、校验与入口由你实现。运行时验证用片段 A 第 80 帧，把调试阈值从 `0.5` 改成浮点数 `1.0`，核对改动前后该帧的检测行为。
+`cases/params/` 提供显式合法值、节点名错配、类型错误三份验收输入。比赛与调试配置的区分、校验与入口由你实现。运行时验证用片段 A 第 80 帧，把调试阈值从 `0.58` 改成浮点数 `1.0`，核对改动前后该帧的检测行为。
 
 ## 调试与比赛配置
 
-- 调试配置：`profile` 默认 `debug`，不传 `config` 时加载 `config/debug.yaml`，`minimum_fill=0.58`，比比赛阈值宽松，便于观察。旧命令仍能运行，但默认阈值从原来的 `0.58` 变为 `0.5`。
-- 比赛配置：传 `profile:=competition`，不传 `config` 时加载 `config/competition.yaml`，`minimum_fill=0.588`。
+- 调试配置：`profile` 默认 `debug`，不传 `config` 时加载 `config/debug.yaml`，`minimum_fill=0.58`，与比赛基线一致；旧命令行为不变。
+- 比赛配置：传 `profile:=competition`，不传 `config` 时加载 `config/competition.yaml`，`minimum_fill=0.58`。
 - 显式配置：`config:=...` 仍可覆盖 profile 对应的默认文件，例如 `config:=$PWD/cases/params/explicit_default.yaml`。
 - 判据：`profile=competition` 时必须显式写入 `minimum_fill`，且必须是 float；其余四个阈值键允许缺省并回退默认值。`profile=debug` 时所有阈值键都允许缺省。
 
 ```bash
-# 调试：默认 0.5
+# 调试：默认 0.58
 ros2 launch ball_vision ball_pipeline.launch.py video:="$PWD/assets/clip_a.mp4"
 
 # 比赛：默认 0.58
