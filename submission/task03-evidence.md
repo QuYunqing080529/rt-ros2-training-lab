@@ -9,15 +9,15 @@ git rev-parse HEAD
 ```
 
 ```text
-f80dbdb9964aa8ad794e357668bb2a6afd616c29
+e62e10ae92b94c6a94f1937a4d147a2ff689997b
 ```
 
 ```bash
-git describe --always --dirty
+git describe --always --tags
 ```
 
 ```text
-f80dbdb-dirty
+e62e10a
 ```
 
 ```bash
@@ -33,7 +33,7 @@ printenv ROS_DOMAIN_ID
 ```
 
 ```text
-45
+46
 ```
 
 ```bash
@@ -45,20 +45,21 @@ ros2 launch ball_vision ball_pipeline.launch.py video:=/home/QYQ/rt_vision/rt-ro
 ```
 
 ```text
-[INFO] [launch]: All log files can be found below /home/QYQ/.ros/log/2026-12-03-02-57-50-915098-DESKTOP-UPNISAJ-90376
+[INFO] [launch]: All log files can be found below /home/QYQ/.ros/log/2026-12-03-03-28-42-162133-DESKTOP-UPNISAJ-100742
 [INFO] [launch]: Default logging verbosity is set to INFO
 [ball_pipeline] profile=debug config=/home/QYQ/rt_vision/rt-ros2-training-lab/ros2_ws/install/share/ball_vision/config/debug.yaml
 [ball_pipeline] effective thresholds: hsv_low=[0, 65, 45] (来自配置), hsv_high=[16, 255, 255] (来自配置), minimum_fill=0.58 (来自配置), minimum_radius=7.0 (来自配置), maximum_radius_fraction=0.13 (来自配置)
-[INFO] [video_source-1]: process started with pid [90388]
-[INFO] [detector-2]: process started with pid [90389]
-[INFO] [preview-3]: process started with pid [90390]
-[INFO] [review-4]: process started with pid [90391]
-[detector-2] [INFO] [1796237872.289209533] [detector]: Effective minimum_fill=0.58
-[video_source-1] [INFO] [1796237872.373872376] [video_source]: Source started at 30 fps
-[detector-2] [INFO] [1796237872.489654111] [detector]: subscription_depth=10 pending_policy=inline
-[detector-2] [INFO] [1796237872.490251522] [detector]: pending_queue_capacity=0
-[preview-3] [INFO] [1796237873.544823248] [preview]: STATS received=0 valid=0 detected=0
-[preview-3] [INFO] [1796237874.518731625] [preview]: STATS received=0 valid=0 detected=0
+[INFO] [video_source-1]: process started with pid [100754]
+[INFO] [detector-2]: process started with pid [100755]
+[INFO] [preview-3]: process started with pid [100756]
+[INFO] [review-4]: process started with pid [100757]
+[detector-2] [INFO] [1796239723.604222554] [detector]: Effective minimum_fill=0.58
+[video_source-1] [INFO] [1796239723.649973951] [video_source]: Source started at 30 fps
+[detector-2] [INFO] [1796239723.796633676] [detector]: subscription_depth=10 pending_policy=inline
+[detector-2] [INFO] [1796239723.797648509] [detector]: pending_queue_capacity=0
+[preview-3] [INFO] [1796239724.825085931] [preview]: STATS received=0 valid=0 detected=0
+[preview-3] [INFO] [1796239725.787805734] [preview]: STATS received=0 valid=0 detected=0
+[preview-3] [INFO] [1796239726.787864868] [preview]: STATS received=0 valid=0 detected=0
 ```
 
 ## 2. 场景 A：无缓存图时服务失败
@@ -89,9 +90,9 @@ python3 (snapshot detected-frame probe)
 ```
 
 ```text
-CALL trigger_stamp_ns=1796237879337320280 detections=1 success=True message=/home/QYQ/rt_vision/rt-ros2-training-lab/runs/task03_snapshots/snapshot_1796237879337320280_000000.png stamp_ns=1796237879337320280 frame_id=camera_optical_frame
-IMAGE path=/home/QYQ/rt_vision/rt-ros2-training-lab/runs/task03_snapshots/snapshot_1796237879337320280_000000.png width=416 height=300 green_pixels=852 valid_components=1
-SNAPSHOT_OK stamp_ns=1796237879337320280 trigger_stamp_ns=1796237879337320280 frame_id=camera_optical_frame
+CALL trigger_stamp_ns=1796239731783766843 detections=1 success=True message=/home/QYQ/rt_vision/rt-ros2-training-lab/runs/task03_snapshots/snapshot_1796239731783766843_000000.png stamp_ns=1796239731783766843 frame_id=camera_optical_frame
+IMAGE path=/home/QYQ/rt_vision/rt-ros2-training-lab/runs/task03_snapshots/snapshot_1796239731783766843_000000.png width=416 height=300 green_pixels=852 valid_components=1
+SNAPSHOT_OK stamp_ns=1796239731783766843 trigger_stamp_ns=1796239731783766843 frame_id=camera_optical_frame
 ```
 
 `snapshot detected-frame probe` rc=0
@@ -133,7 +134,7 @@ Feedback: 10 frames, 0 detections
 Feedback: 20 frames, 0 detections
 Cancellation acknowledged
 Status: CANCELED
-Result: Canceled; these counts are partial; frames=22; detections=0
+Result: Canceled; these counts are partial; frames=24; detections=0
 ```
 
 `cancel review` rc=0

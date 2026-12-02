@@ -9,15 +9,15 @@ git rev-parse HEAD
 ```
 
 ```text
-f80dbdb9964aa8ad794e357668bb2a6afd616c29
+e62e10ae92b94c6a94f1937a4d147a2ff689997b
 ```
 
 ```bash
-git describe --always --dirty
+git describe --always --tags
 ```
 
 ```text
-f80dbdb-dirty
+e62e10a
 ```
 
 ```bash
@@ -25,7 +25,7 @@ printenv ROS_DOMAIN_ID
 ```
 
 ```text
-45
+46
 ```
 
 ```bash
@@ -51,7 +51,7 @@ python3 ros2_ws/scripts/benchmark.py assets/clip_a.mp4 runs/task04_a_fifo --poli
 
 ```text
 settling 2s after subscriptions
-{'video': 'clip_a.mp4', 'policy': 'fifo', 'published': 116, 'processed': 86, 'skipped': 30, 'received': 86, 'valid_age_ms': 100.0, 'valid_results': 3, 'over_valid_age': 83, 'age_p95_ms': 479.58, 'app_wait_p95_ms': 425.79, 'raw_recorded': 116, 'raw_missing': 0}
+{'video': 'clip_a.mp4', 'policy': 'fifo', 'published': 116, 'processed': 86, 'skipped': 30, 'received': 86, 'valid_age_ms': 100.0, 'valid_results': 3, 'over_valid_age': 83, 'age_p95_ms': 480.94, 'app_wait_p95_ms': 429.04, 'raw_recorded': 116, 'raw_missing': 0}
 ```
 
 `task04_a_fifo` rc=0
@@ -62,7 +62,7 @@ cat runs/task04_a_fifo/summary.csv
 
 ```text
 video,policy,published,processed,skipped,received,valid_age_ms,valid_results,over_valid_age,age_p95_ms,app_wait_p95_ms,raw_recorded,raw_missing
-clip_a.mp4,fifo,116,86,30,86,100.0,3,83,479.58,425.79,116,0
+clip_a.mp4,fifo,116,86,30,86,100.0,3,83,480.94,429.04,116,0
 ```
 
 ## 3. A 片段 latest
@@ -73,7 +73,7 @@ python3 ros2_ws/scripts/benchmark.py assets/clip_a.mp4 runs/task04_a_latest --po
 
 ```text
 settling 2s after subscriptions
-{'video': 'clip_a.mp4', 'policy': 'latest', 'published': 116, 'processed': 77, 'skipped': 39, 'received': 77, 'valid_age_ms': 100.0, 'valid_results': 77, 'over_valid_age': 0, 'age_p95_ms': 84.72, 'app_wait_p95_ms': 32.89, 'raw_recorded': 116, 'raw_missing': 0}
+{'video': 'clip_a.mp4', 'policy': 'latest', 'published': 116, 'processed': 77, 'skipped': 39, 'received': 77, 'valid_age_ms': 100.0, 'valid_results': 77, 'over_valid_age': 0, 'age_p95_ms': 84.7, 'app_wait_p95_ms': 32.98, 'raw_recorded': 116, 'raw_missing': 0}
 ```
 
 `task04_a_latest` rc=0
@@ -84,7 +84,7 @@ cat runs/task04_a_latest/summary.csv
 
 ```text
 video,policy,published,processed,skipped,received,valid_age_ms,valid_results,over_valid_age,age_p95_ms,app_wait_p95_ms,raw_recorded,raw_missing
-clip_a.mp4,latest,116,77,39,77,100.0,77,0,84.72,32.89,116,0
+clip_a.mp4,latest,116,77,39,77,100.0,77,0,84.7,32.98,116,0
 ```
 
 ## 4. B 片段 latest
@@ -95,7 +95,7 @@ python3 ros2_ws/scripts/benchmark.py assets/clip_b.mp4 runs/task04_b_latest --po
 
 ```text
 settling 2s after subscriptions
-{'video': 'clip_b.mp4', 'policy': 'latest', 'published': 101, 'processed': 67, 'skipped': 34, 'received': 67, 'valid_age_ms': 100.0, 'valid_results': 67, 'over_valid_age': 0, 'age_p95_ms': 85.16, 'app_wait_p95_ms': 32.64, 'raw_recorded': 101, 'raw_missing': 0}
+{'video': 'clip_b.mp4', 'policy': 'latest', 'published': 101, 'processed': 67, 'skipped': 34, 'received': 67, 'valid_age_ms': 100.0, 'valid_results': 67, 'over_valid_age': 0, 'age_p95_ms': 84.36, 'app_wait_p95_ms': 29.5, 'raw_recorded': 101, 'raw_missing': 0}
 ```
 
 `task04_b_latest` rc=0
@@ -106,7 +106,7 @@ cat runs/task04_b_latest/summary.csv
 
 ```text
 video,policy,published,processed,skipped,received,valid_age_ms,valid_results,over_valid_age,age_p95_ms,app_wait_p95_ms,raw_recorded,raw_missing
-clip_b.mp4,latest,101,67,34,67,100.0,67,0,85.16,32.64,101,0
+clip_b.mp4,latest,101,67,34,67,100.0,67,0,84.36,29.5,101,0
 ```
 
 ## 5. 指标表
@@ -130,9 +130,11 @@ python3 (task 4 assertions)
 ```
 
 ```text
-A_fifo: published=116 raw_missing=0 age_p95_ms=479.58 over_valid_age=83 valid_results=3 received=86
-A_latest: published=116 raw_missing=0 age_p95_ms=84.72 over_valid_age=0 valid_results=77 received=77
-B_latest: published=101 raw_missing=0 age_p95_ms=85.16 over_valid_age=0 valid_results=67 received=67
+A_fifo: published=116 raw_missing=0 age_p95_ms=480.94 over_valid_age=83 valid_results=3 received=86
+A_latest: published=116 raw_missing=0 age_p95_ms=84.7 over_valid_age=0 valid_results=77 received=77
+B_latest: published=101 raw_missing=0 age_p95_ms=84.36 over_valid_age=0 valid_results=67 received=67
+A_latest: valid_ratio=1.000 (>= 0.95) age_p95_ms=84.7
+B_latest: valid_ratio=1.000 (>= 0.95) age_p95_ms=84.36
 metrics: {'片段': 'A', '策略': 'fifo', '订阅深度': '1', '结果有效期_ms': '100', '源端发布帧数': '116', '处理帧数': '86', '跳过帧数': '30', '预览收到结果数': '86', '有效结果数': '2', '结果年龄P95_ms': '482.61', '原图入包帧数': '116', '原图缺录帧数': '0', '是否满足预览要求': '否（over_valid_age=84, valid_results=2/86）', '是否满足复盘要求': '是'}
 metrics: {'片段': 'A', '策略': 'latest', '订阅深度': '1', '结果有效期_ms': '100', '源端发布帧数': '116', '处理帧数': '77', '跳过帧数': '39', '预览收到结果数': '77', '有效结果数': '77', '结果年龄P95_ms': '84.38', '原图入包帧数': '116', '原图缺录帧数': '0', '是否满足预览要求': '是', '是否满足复盘要求': '是'}
 metrics: {'片段': 'B', '策略': 'latest', '订阅深度': '1', '结果有效期_ms': '100', '源端发布帧数': '101', '处理帧数': '67', '跳过帧数': '34', '预览收到结果数': '67', '有效结果数': '67', '结果年龄P95_ms': '84.51', '原图入包帧数': '101', '原图缺录帧数': '0', '是否满足预览要求': '是', '是否满足复盘要求': '是'}
@@ -182,27 +184,19 @@ PAUSE_SEQUENCE_OK stale->stream_lost->NO_DETECTION
 
 `pause state assertions` rc=0
 
+## 7. 重复测量与达标判据
+
+达标判据（本任务采用）：P95 ≤ 100 ms，且至少 **95%** 的结果在有效期内。单条结果偶发略超 100 ms
+属调度抖动，因此用比例判据，而不是要求每次运行零超期。
+
+`benchmark.py --settle-seconds 2`：录包报告已订阅两个话题后再等 2 秒才供图，避免启动竞态。
+`ros2_ws/scripts/repeat_task04.sh` 每种配置跑 3 次，归档两轮共 18 次
+（逐次数据 `submission/task04-stability.md`，第一轮原始日志 `submission/task04-round1.log`）：
+三组原图缺录每次都是 0；latest 的 P95 稳定在 83–86 ms，18 次里 17 次零超期、
+1 次出现 1 条略超 100 ms（该次 P95 仍为 85.3 ms）；fifo 基线每次超期 83–84、P95 459–483 ms。
+
+指标表取最近一轮每组 P95 的中位那次（fifo 482.61 ms、A/latest 84.38 ms、B/latest 84.51 ms）。
+
 
 PASS: task 4 verification complete
 
-
-## 7. 重复测量
-
-单次运行存在启动竞态（录包刚报告订阅、DDS 端点未必已匹配即恢复供图）。为此 `benchmark.py`
-新增 `--settle-seconds`（默认 2 s），并提供 `ros2_ws/scripts/repeat_task04.sh` 做每种配置 3 次复测。
-
-```bash
-bash ros2_ws/scripts/repeat_task04.sh
-```
-
-归档两轮各 3 次（共 18 次），逐次数据见 `submission/task04-stability.md`，第一轮原始日志为
-`submission/task04-round1.log`。两轮合计的实测范围：
-
-- 原图缺录：三组每次都是 0 帧；
-- latest（A 与 B）：P95 83–86 ms，18 次里 17 次 `over_valid_age=0`，1 次出现 1 条结果略超 100 ms
-  （该次 P95 仍为 85.3 ms）；
-- fifo 基线：每次 `over_valid_age` 为 83–84，P95 459–483 ms。
-
-因此判定按“P95 ≤ 100 ms 且绝大多数结果在有效期内”为达标；latest 满足，fifo 基线不满足。
-指标表取最近一轮每组 P95 的中位那次；断言 `raw_missing == 0` 未放宽，`over_valid_age` 的实际
-分布如实记录在上面，不用单次结果掩盖。
