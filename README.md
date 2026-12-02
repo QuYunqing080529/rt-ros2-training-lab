@@ -242,3 +242,11 @@ python3 ros2_ws/scripts/benchmark.py assets/clip_b.mp4 runs/task04_b_latest --po
 | 无缓存图时服务返回明确失败 | `submission/task03-evidence.md` 第 2 节 | `bash ros2_ws/scripts/verify_task3.sh` |
 | 检出帧快照包含绿色检测圈，且 stamp 与触发检测一致 | `submission/task03-evidence.md` 第 3 节 | `bash ros2_ws/scripts/verify_task3.sh` |
 | 完整复查 `SUCCEEDED`、取消复查 `CANCELED` 且统计为部分 | `submission/task03-evidence.md` 第 4、5 节 | `bash ros2_ws/scripts/verify_task3.sh` |
+
+## 任务二证据索引
+
+| 验收条件 | 证据位置 | 复跑命令 |
+| --- | --- | --- |
+| 两类错误在比赛配置下被拒绝且未启动节点 | `submission/task02-evidence.md` 第 3-4 节 | `bash ros2_ws/scripts/verify_task2.sh` |
+| 显式 0.58 可启动、生效值含来源标注 | `submission/task02-evidence.md` 第 2 节 | `bash ros2_ws/scripts/verify_task2.sh` |
+| 运行中改参后第 80 帧行为变化（80/196/312） | `submission/task02-evidence.md` 第 5 节 | `bash ros2_ws/scripts/verify_task2.sh` |
