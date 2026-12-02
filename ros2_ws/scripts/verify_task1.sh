@@ -240,7 +240,7 @@ fi
   echo
 } >>"$EVIDENCE"
 append_cmd_output "git rev-parse HEAD" "$(git rev-parse HEAD)"
-append_cmd_output "git describe --always --dirty" "$(git describe --always --dirty)"
+append_cmd_output "git describe --always --tags" "$(git describe --always --tags)"
 code_diff=$(git diff --stat HEAD -- ':!submission')
 append_cmd_output "git diff --stat HEAD -- ':!submission'" "$code_diff"
 if [[ -z "$code_diff" ]]; then

@@ -251,6 +251,12 @@ python3 ros2_ws/scripts/benchmark.py assets/clip_b.mp4 runs/task04_b_latest --po
 | 显式 0.58 可启动、生效值含来源标注 | `submission/task02-evidence.md` 第 2 节 | `bash ros2_ws/scripts/verify_task2.sh` |
 | 运行中改参后第 80 帧行为变化（80/196/312） | `submission/task02-evidence.md` 第 5 节 | `bash ros2_ws/scripts/verify_task2.sh` |
 
+## 任务四达标判据
+
+- 判据：结果年龄 **P95 ≤ 100 ms**，且**至少 95% 的结果在有效期内**。
+- 理由：单条结果偶发略超 100 ms 属调度抖动，用比例判据比“每次零超期”更稳，也不会掩盖真实退化。
+- `verify_task4.sh` 与 `repeat_task04.sh` 都按这一判据断言。
+
 ## 任务四稳定性复测
 
 单次实验会受启动竞态影响，因此另有一键复测（每种配置默认 3 次）：

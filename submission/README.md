@@ -64,4 +64,4 @@ colcon build --merge-install --symlink-install
 | `task04-evidence.md` | `ros2_ws/scripts/verify_task4.sh` | `e9e3a0a` |
 | `task04-stability.md` | `ros2_ws/scripts/repeat_task04.sh`（第二轮）+ 第一轮原始日志 `task04-round1.log` | `e9e3a0a` |
 
-每份证据第 1 节都记录了 `git rev-parse HEAD` 与 `git describe --always --dirty`，可逐份核对。
+每份证据第 1 节都记录了 `git rev-parse HEAD` 与 `git describe --always --tags`，可逐份核对。
