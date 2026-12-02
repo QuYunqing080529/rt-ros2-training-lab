@@ -43,10 +43,10 @@ colcon build --merge-install --symlink-install
 - 任务一证据：`submission/task01-evidence.md`，附带 `submission/task01-frames/`（PNG、marked PNG、`frames.csv`）。
 - 任务二证据：`submission/task02-evidence.md`。
 - 任务三证据：`submission/task03-evidence.md`。
-- 任务四证据：`submission/task04-evidence.md`，指标表 `submission/task04-metrics.csv`，稳定性复测 `submission/task04-stability.md`（3 次/配置，`ros2_ws/scripts/repeat_task04.sh`）。
+- 任务四证据：`submission/task04-evidence.md`，指标表 `submission/task04-metrics.csv`，稳定性复测 `submission/task04-stability.md`（两轮各 3 次，共 18 次，`ros2_ws/scripts/repeat_task04.sh`），第一轮原始日志 `submission/task04-round1.log`。
 - 任务三归档快照：`submission/task03-snapshots/task03-snapshot.png`。
 
-任务四指标均由 `ros2_ws/scripts/summarize_task04.py` 从三份 `summary.csv` 生成，不手填。
+任务四指标表由 `ros2_ws/scripts/repeat_task04.sh` 取每组 P95 的中位那次生成；单次验收仍可用 `ros2_ws/scripts/summarize_task04.py`。
 
 ## 备注
 
