@@ -113,13 +113,43 @@ python3 ros2_ws/scripts/export_frames.py assets/reference_bag \
 
 ## 任务二　参数配置错误的检测与诊断
 
-基线阈值为 `minimum_fill: 0.58`，使用包内 `config/debug.yaml`。从以下入口加载指定文件：
+比赛基线阈值为 `minimum_fill: 0.58`；调试配置 `config/debug.yaml` 使用更宽松的 `0.5`，便于观察检测框。从以下入口加载指定文件：
 
 ```bash
 ros2 launch ball_vision ball_pipeline.launch.py video:="$PWD/assets/clip_a.mp4" config:="$PWD/cases/params/explicit_default.yaml"
 ```
 
-`cases/params/` 提供显式合法值、节点名错配、类型错误三份验收输入。比赛与调试配置的区分、校验与入口由你实现。运行时验证用片段 A 第 80 帧，把调试阈值从 `0.58` 改成浮点数 `1.0`，核对改动前后该帧的检测行为。
+`cases/params/` 提供显式合法值、节点名错配、类型错误三份验收输入。比赛与调试配置的区分、校验与入口由你实现。运行时验证用片段 A 第 80 帧，把调试阈值从 `0.5` 改成浮点数 `1.0`，核对改动前后该帧的检测行为。
+
+## 调试与比赛配置
+
+- 调试配置：`profile` 默认 `debug`，不传 `config` 时加载 `config/debug.yaml`，`minimum_fill=0.5`，比比赛阈值宽松，便于观察。旧命令仍能运行，但默认阈值从原来的 `0.58` 变为 `0.5`。
+- 比赛配置：传 `profile:=competition`，不传 `config` 时加载 `config/competition.yaml`，`minimum_fill=0.58`。
+- 显式配置：`config:=...` 仍可覆盖 profile 对应的默认文件，例如 `config:=$PWD/cases/params/explicit_default.yaml`。
+- 判据：`profile=competition` 时必须显式写入 `minimum_fill`，且必须是 float；其余四个阈值键允许缺省并回退默认值。`profile=debug` 时所有阈值键都允许缺省。
+
+```bash
+# 调试：默认 0.5
+ros2 launch ball_vision ball_pipeline.launch.py video:="$PWD/assets/clip_a.mp4"
+
+# 比赛：默认 0.58
+ros2 launch ball_vision ball_pipeline.launch.py \
+  profile:=competition video:="$PWD/assets/clip_a.mp4"
+
+# 比赛 + 显式 minimum_fill（其余键来自默认值）
+ros2 launch ball_vision ball_pipeline.launch.py \
+  profile:=competition video:="$PWD/assets/clip_a.mp4" \
+  config:="$PWD/cases/params/explicit_default.yaml"
+```
+
+启动时 launch 会打印每个阈值的实际生效值以及来源（`来自配置` 或 `来自默认值`）。也可在启动前单独校验：
+
+```bash
+python3 ros2_ws/scripts/validate_config.py \
+  cases/params/explicit_default.yaml --profile competition
+```
+
+校验失败会在创建任何节点之前阻止 launch；启动后可用 `ros2 node list` 确认没有半启动节点。
 
 ## 任务三　保存训练快照与复查录像
 
