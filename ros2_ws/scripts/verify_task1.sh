@@ -25,7 +25,7 @@ VIDEO_CMD='ros2 launch ball_vision ball_pipeline.launch.py video:="$PWD/assets/c
 BAG_CMD='ros2 launch ball_vision ball_pipeline.launch.py use_video_source:=false use_live_age:=false'
 RECORD_CMD='ros2 bag record -s mcap -o runs/verify_replay_results --topics /ball/detection'
 PLAY_CMD='ros2 bag play assets/reference_bag --topics /camera/image_raw --rate 0.5 --delay 3'
-EXPORT_CMD='python3 ros2_ws/scripts/export_frames.py assets/reference_bag --frames 80,94,104 --out submission/task01-frames --detections runs/verify_replay_results'
+EXPORT_CMD='python3 ros2_ws/scripts/export_frames.py assets/reference_bag --frames 80,94,104 --out submission/task01-frames --detections runs/verify_replay_results --draw'
 COMPARE_CMD='python3 ros2_ws/scripts/compare_replay.py assets/reference_bag runs/verify_replay_results'
 
 # Background shells may inherit SIGINT=SIG_IGN. Reset it before exec, and make
@@ -232,6 +232,22 @@ fi
   echo
 } >>"$EVIDENCE"
 append_cmd_output "git rev-parse HEAD" "$(git rev-parse HEAD)"
+code_diff=$(git diff --stat HEAD -- ':!submission')
+append_cmd_output "git diff --stat HEAD -- ':!submission'" "$code_diff"
+if [[ -z "$code_diff" ]]; then
+  code_clean="yes"
+else
+  code_clean="no"
+fi
+{
+  echo "code_worktree_clean=${code_clean}（依据上面的 \`git diff --stat HEAD -- ':!submission'\` 是否为空）"
+  echo
+} >>"$EVIDENCE"
+append_cmd_output "git status --short" "$(git status --short)"
+{
+  echo "说明：本文件生成时会被改写，因此 \`git status --short\` 会显示它自身被修改；判断代码工作区是否干净请看上面 \`git diff --stat HEAD -- ':!submission'\` 是否为空。"
+  echo
+} >>"$EVIDENCE"
 append_cmd_output "printenv ROS_DISTRO" "$(printenv ROS_DISTRO)"
 append_cmd_output "printenv ROS_DOMAIN_ID" "$(printenv ROS_DOMAIN_ID)"
 {
@@ -349,6 +365,16 @@ if grep -qx '/video_source' <<<"$bag_play_nodes"; then
   fail "/video_source is present while replaying the bag"
 fi
 
+depth_line=$(grep -m1 'subscription_depth' "$BAG_LOG" 2>/dev/null || true)
+append_cmd_output "grep -m1 'subscription_depth' runs/verify_bag_launch.log" "$depth_line"
+{
+  echo "说明："
+  echo
+  echo "- 播放期间的 \`/rosbag2_recorder\` 只订阅 \`/ball/detection\`，不发布原图；\`/camera/image_raw\` 的唯一发布者是 \`/rosbag2_player\`。"
+  echo "- \`ros2 topic info -v\` 中的 \`History (Depth): UNKNOWN\` 是 CLI 显示限制，真实订阅深度见检测节点启动日志的 \`subscription_depth=10\`。"
+  echo
+} >>"$EVIDENCE"
+
 wait_pid "$PLAY_PID" 30 || fail "bag play did not finish"
 PLAY_PID=""
 sleep 2
@@ -371,13 +397,15 @@ compare_rc=0
 compare_out=$(python3 ros2_ws/scripts/compare_replay.py assets/reference_bag "$REPLAY_BAG" 2>&1) || compare_rc=$?
 printf '%s\n' "$compare_out" >"$COMPARE_LOG"
 [[ "$compare_rc" == "0" ]] || fail "compare_replay.py exited with $compare_rc"
-grep -q 'Raw stamps without detections messages: original=0, replay=0' "$COMPARE_LOG" || fail "replay detection bag is incomplete"
-grep -q 'empty/non-empty mismatches: 0' "$COMPARE_LOG" || fail "compare_replay.py reported empty/non-empty mismatches"
+grep -Fq 'Raw stamps without detections messages: original=0, replay=0' "$COMPARE_LOG" || fail "replay detection bag is incomplete"
+grep -Fq 'Paired stamps: 116' "$COMPARE_LOG" || fail "compare_replay.py did not report 116 paired stamps"
+grep -Fq 'Maximum paired box coordinate/size difference: 0 px' "$COMPARE_LOG" || fail "compare_replay.py reported a nonzero box difference"
+grep -Fq 'empty/non-empty mismatches: 0' "$COMPARE_LOG" || fail "compare_replay.py reported empty/non-empty mismatches"
 
 STEP="frame export"
 export_rc=0
 export_out=$(python3 ros2_ws/scripts/export_frames.py assets/reference_bag --frames 80,94,104 \
-  --out submission/task01-frames --detections "$REPLAY_BAG" 2>&1) || export_rc=$?
+  --out submission/task01-frames --detections "$REPLAY_BAG" --draw 2>&1) || export_rc=$?
 printf '%s\n' "$export_out" >"$EXPORT_LOG"
 [[ "$export_rc" == "0" ]] || fail "export_frames.py exited with $export_rc"
 
@@ -396,10 +424,11 @@ append_cmd_output "$EXPORT_CMD" "$export_out"
   echo "| frame | stamp_ns | detections | PNG |"
   echo "| --- | --- | --- | --- |"
 } >>"$EVIDENCE"
-while IFS=, read -r frame stamp path; do
+while IFS=, read -r frame stamp path frame_id; do
   frame=${frame%$'\r'}
   stamp=${stamp%$'\r'}
   path=${path%$'\r'}
+  frame_id=${frame_id%$'\r'}
   [[ "$frame" == "frame" ]] && continue
   det=$(grep -m1 "^frame=${frame} " "$EXPORT_LOG" | sed -nE 's/.*detections=([0-9]+).*/\1/p' || true)
   printf '| %s | %s | %s | %s |\n' "$frame" "$stamp" "$det" "$path" >>"$EVIDENCE"

@@ -94,8 +94,12 @@ def main():
     parser.add_argument("--csv", type=Path, default=DEFAULT_CSV)
     parser.add_argument("--detections", type=Path,
                         help="separate MCAP bag containing /ball/detection")
+    parser.add_argument("--draw", action="store_true",
+                        help="draw detection boxes onto frame_XXX_marked.png")
     args = parser.parse_args()
 
+    if args.draw and args.detections is None:
+        raise SystemExit("--draw requires --detections <bag>")
     if not args.bag.exists():
         raise SystemExit(f"bag not found: {args.bag}")
     stamps = read_stamps(args.csv)
@@ -108,6 +112,7 @@ def main():
 
     bridge = CvBridge()
     exported = {}
+    source_frame_ids = set()
     image_count = 0
     detection_count = 0
     reader = open_reader(args.bag)
@@ -121,6 +126,7 @@ def main():
             continue
         image_count += 1
         message = deserialize_message(data, Image)
+        source_frame_ids.add(message.header.frame_id)
         stamp = header_stamp_ns(message)
         if stamp not in target_stamps:
             continue
@@ -132,8 +138,14 @@ def main():
         image = bridge.imgmsg_to_cv2(message, desired_encoding="bgr8")
         if not cv2.imwrite(str(path), image):
             raise SystemExit(f"failed to write {path}")
-        exported[frame] = (stamp, path)
+        exported[frame] = (stamp, path, message.header.frame_id)
         print(f"[OK] frame={frame} stamp_ns={stamp} -> {display_path(path)}")
+
+    if len(source_frame_ids) > 1:
+        raise SystemExit(
+            f"ERROR: {IMAGE_TOPIC} has inconsistent header.frame_id values: "
+            f"{sorted(source_frame_ids)}"
+        )
 
     missing_images = 0
     for frame in requested:
@@ -153,14 +165,26 @@ def main():
             missing_detections = len(requested)
         else:
             found = {}
+            detection_frame_ids = set()
             reader = open_reader(args.detections)
             reader.set_filter(rosbag2_py.StorageFilter(topics=[DETECTION_TOPIC]))
             while reader.has_next():
                 _, data, _ = reader.read_next()
                 message = deserialize_message(data, Detection2DArray)
+                detection_frame_ids.add(message.header.frame_id)
                 stamp = header_stamp_ns(message)
                 if stamp in target_stamps and stamp not in found:
                     found[stamp] = message
+            if len(detection_frame_ids) > 1:
+                raise SystemExit(
+                    f"ERROR: {DETECTION_TOPIC} in {args.detections} has inconsistent "
+                    f"header.frame_id values: {sorted(detection_frame_ids)}"
+                )
+            if detection_frame_ids and source_frame_ids and detection_frame_ids != source_frame_ids:
+                raise SystemExit(
+                    f"ERROR: frame_id mismatch: {IMAGE_TOPIC}={sorted(source_frame_ids)}, "
+                    f"{DETECTION_TOPIC}={sorted(detection_frame_ids)}"
+                )
             for frame in requested:
                 if frame not in stamps:
                     print(f"frame={frame} -> no row in {args.csv}")
@@ -175,14 +199,40 @@ def main():
                 print(f"frame={frame} stamp_ns={stamp} "
                       f"detections={len(message.detections)} boxes={boxes_of(message)}")
 
+            if args.draw:
+                for frame in requested:
+                    if frame not in exported or frame not in stamps:
+                        continue
+                    stamp = stamps[frame]
+                    message = found.get(stamp)
+                    if message is None:
+                        continue
+                    _, path, _ = exported[frame]
+                    image = cv2.imread(str(path))
+                    if image is None:
+                        raise SystemExit(f"failed to read {path}")
+                    for det in message.detections:
+                        center = det.bbox.center.position
+                        half_width = det.bbox.size_x / 2
+                        half_height = det.bbox.size_y / 2
+                        x1 = round(center.x - half_width)
+                        y1 = round(center.y - half_height)
+                        x2 = round(center.x + half_width)
+                        y2 = round(center.y + half_height)
+                        cv2.rectangle(image, (x1, y1), (x2, y2), (0, 255, 0), 2)
+                    marked = path.with_name(f"frame_{frame:03d}_marked.png")
+                    if not cv2.imwrite(str(marked), image):
+                        raise SystemExit(f"failed to write {marked}")
+                    print(f"[MARKED] frame={frame} -> {display_path(marked)}")
+
     manifest = out / "frames.csv"
     with manifest.open("w", newline="") as output:
         writer = csv.writer(output, lineterminator="\n")
-        writer.writerow(["frame", "stamp_ns", "path"])
+        writer.writerow(["frame", "stamp_ns", "path", "frame_id"])
         for frame in requested:
             if frame in exported:
-                stamp, path = exported[frame]
-                writer.writerow([frame, stamp, display_path(path)])
+                stamp, path, frame_id = exported[frame]
+                writer.writerow([frame, stamp, display_path(path), frame_id])
     print(f"[MANIFEST] {display_path(manifest)}")
     print(f"[STATS] {IMAGE_TOPIC} messages={image_count}, "
           f"{DETECTION_TOPIC} messages={detection_count}")

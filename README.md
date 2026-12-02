@@ -59,6 +59,8 @@ source ros2_ws/install/setup.bash
 ros2 bag play assets/reference_bag --topics /camera/image_raw --rate 0.5 --delay 3
 ```
 
+> 目录约定：本节手动两终端流程把检测结果录到 `runs/replay_results`；`verify_task1.sh` 使用独立的 `runs/verify_replay_results`，两者不要混用。
+
 - `--rate 0.5`：输入是 30 FPS，慢机器按默认倍率回放时检测端和录制端容易丢帧；半速回放给订阅、检测和落盘留出时间。
 - `--delay 3`：给检测节点留出发现回放发布者的时间，避免第一条原图在 DDS 匹配完成前被丢掉。
 
@@ -87,6 +89,8 @@ ros2 topic info /camera/image_raw -v
 
 上面的启动入口已经提供视频模式。预置录包为 `assets/reference_bag`，其中包含片段 A 的原图和参考检测结果。用 `ros2 bag info assets/reference_bag` 查看话题。回放只提供原图，重新生成的检测结果另录成一个 MCAP 包，可用下列脚本核对。
 
+> 本节手动流程沿用 `runs/replay_results`；自动证据脚本使用 `runs/verify_replay_results`，两者独立，不要混用。
+
 ```bash
 python3 ros2_ws/scripts/compare_replay.py assets/reference_bag runs/replay_results
 ```
@@ -96,10 +100,12 @@ python3 ros2_ws/scripts/compare_replay.py assets/reference_bag runs/replay_resul
 ```bash
 python3 ros2_ws/scripts/export_frames.py assets/reference_bag \
   --frames 80,94,104 --out submission/task01-frames \
-  --detections runs/replay_results
+  --detections runs/replay_results --draw
 ```
 
-脚本只按 `assets/reference_frames.csv` 的 `frame,stamp_ns` 匹配，不会用 `frame/30` 推算时间戳；导出图与 `frames.csv` 写在 `--out` 目录。PNG 只证明画面，检测结果必须以 `--detections` 打出的 `frame=... detections=... boxes=[...]` 为准；该 stamp 没有消息时会明确打印 `message missing`。
+脚本只按 `assets/reference_frames.csv` 的 `frame,stamp_ns` 匹配，不会用 `frame/30` 推算时间戳；导出图与 `frames.csv` 写在 `--out` 目录。`frames.csv` 额外记录 `frame_id` 列；原图与检测消息的坐标系不一致时脚本会报错退出。`--draw` 会把检测框以绿色、线宽 2 画到 `frame_XXX_marked.png`。PNG 只证明画面，检测结果必须以 `--detections` 打出的 `frame=... detections=... boxes=[...]` 为准；该 stamp 没有消息时会明确打印 `message missing`。
+
+任务一证据采用两段提交：先提交代码（launch、`export_frames.py`、`verify_task1.sh`、README），再运行 `bash ros2_ws/scripts/verify_task1.sh` 生成 `submission/task01-evidence.md` 与 `submission/task01-frames/`，最后单独提交证据文件与图片。
 
 接口约定为 `/camera/image_raw` 的 `sensor_msgs/msg/Image` 和 `/ball/detection` 的 `vision_msgs/msg/Detection2DArray`，供图和检测结果使用同一份源图时间戳与坐标系名。回放的历史时间戳仍用于配对，回放模式可通过预览节点的 `use_live_age` 参数关闭实时年龄判定。
 
@@ -149,3 +155,13 @@ python3 ros2_ws/scripts/benchmark.py assets/clip_a.mp4 runs/task04_a_fifo --poli
 [素材说明与来源](assets/README.md)列出两段输入、验收帧和录包构成。不要提交 `build/`、`install/`、`log/` 或运行时生成的录包。可用 [测量记录表](submission/task04-metrics.csv)填写 A 的两组和 B 的复验。修改个人 README，列出你提交的四题入口和复跑参数。
 
 节点框架源于 RT 视觉组 [篮球检测 ROS 2 示范](https://github.com/Ecrypted-Data/rt-basketball-output-lab/tree/bf48abf5de2e0d5f32d2bb0fd86c30b7080580d9/ros2_ws)。本仓库使用另两段录像和相应的起始配置。
+
+## 任务一证据索引
+
+| 验收条件 | 证据位置 | 复跑命令 |
+| --- | --- | --- |
+| 视频模式 `/camera/image_raw` 唯一发布者为 `/video_source` | `submission/task01-evidence.md` 第 2 节 | `bash ros2_ws/scripts/verify_task1.sh` |
+| 录包模式唯一发布者为 `/rosbag2_player`，且节点列表无 `/video_source` | `submission/task01-evidence.md` 第 3 节 | `bash ros2_ws/scripts/verify_task1.sh` |
+| 116 帧时间戳全配对，空/非空不匹配为 0，框差为 0 px | `submission/task01-evidence.md` 第 4 节 | `bash ros2_ws/scripts/verify_task1.sh` |
+| 第 94 帧检测消息存在且 `detections=0` | `submission/task01-evidence.md` 第 5 节 | `python3 ros2_ws/scripts/export_frames.py assets/reference_bag --frames 80,94,104 --out submission/task01-frames --detections runs/verify_replay_results --draw` |
+| 三帧 PNG、框选 PNG 与 `frames.csv`（含 `frame_id`） | `submission/task01-frames/` | 同上一行的导出命令 |
