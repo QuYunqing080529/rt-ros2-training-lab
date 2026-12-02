@@ -256,6 +256,21 @@ try:
         msg = latest
         if msg is None or not msg.detections:
             continue
+        # 只接受完整落在画面内、四周留边的框，避免快照里检测圈被画面边缘截断。
+        margin, min_size = 8.0, 24.0
+        usable = False
+        for det in msg.detections:
+            cx = det.bbox.center.position.x
+            cy = det.bbox.center.position.y
+            half_w = det.bbox.size_x / 2.0
+            half_h = det.bbox.size_y / 2.0
+            if (cx - half_w >= margin and cy - half_h >= margin
+                    and cx + half_w <= 416 - margin and cy + half_h <= 300 - margin
+                    and min(det.bbox.size_x, det.bbox.size_y) >= min_size):
+                usable = True
+                break
+        if not usable:
+            continue
         trigger_stamp = msg.header.stamp.sec * 10**9 + msg.header.stamp.nanosec
         if trigger_stamp == last_attempt:
             continue

@@ -260,10 +260,14 @@ append_cmd_output "ros2 param set /video_source paused false" "$(ros2 param set 
 wait_for_source_frame 115 30 || fail "did not reach end of first loop"
 stamp115=$(source_stamp 115)
 wait_for_preview_stamp "$stamp115" 10 || fail "preview did not process first loop end"
+param_before=$(ros2 param get /detector minimum_fill 2>&1)
+append_cmd_output "ros2 param get /detector minimum_fill（改参前）" "$param_before"
+grep -q "0.58" <<<"$param_before" || fail "baseline minimum_fill is not 0.58 before the change"
 param_set=$(ros2 param set /detector minimum_fill 1.0 2>&1)
 append_cmd_output "ros2 param set /detector minimum_fill 1.0" "$param_set"
 param_after=$(ros2 param get /detector minimum_fill 2>&1)
-append_cmd_output "ros2 param get /detector minimum_fill" "$param_after"
+append_cmd_output "ros2 param get /detector minimum_fill（改参后）" "$param_after"
+grep -q "1.0" <<<"$param_after" || fail "minimum_fill did not become 1.0"
 wait_for_source_frame 312 40 || fail "did not reach third-loop frame 80"
 stamp312=$(source_stamp 312)
 wait_for_preview_stamp "$stamp312" 10 || fail "preview did not process third-loop frame 80"

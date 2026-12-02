@@ -119,6 +119,8 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--policy", choices=("fifo", "latest"), default="fifo")
     parser.add_argument("--valid-age-ms", type=float, default=100.0)
+    parser.add_argument("--settle-seconds", type=float, default=2.0,
+                        help="wait after both subscriptions are reported before feeding images")
     args = parser.parse_args()
     if not math.isfinite(args.valid_age_ms) or args.valid_age_ms <= 0:
         parser.error("--valid-age-ms must be finite and positive")
@@ -142,6 +144,11 @@ def main():
         ], record_log) as record:
             wait_for("Subscribed to topic '/camera/image_raw'", record_log, record)
             wait_for("Subscribed to topic '/ball/detection'", record_log, record)
+            # 录包打印 Subscribed 只代表发现话题，DDS 端点未必已匹配；
+            # 这里留出稳定时间，避免供图早于订阅就绪导致首帧漏录。
+            if args.settle_seconds > 0:
+                print(f"settling {args.settle_seconds:g}s after subscriptions", flush=True)
+                time.sleep(args.settle_seconds)
             unpause()
             wait_for("END_OF_INPUT", launch_log, launch)
             time.sleep(1.2)

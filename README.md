@@ -89,7 +89,7 @@ ros2 topic info /camera/image_raw -v
 
 上面的启动入口已经提供视频模式。预置录包为 `assets/reference_bag`，其中包含片段 A 的原图和参考检测结果。用 `ros2 bag info assets/reference_bag` 查看话题。回放只提供原图，重新生成的检测结果另录成一个 MCAP 包，可用下列脚本核对。
 
-任务一取证固定使用 `config=$PWD/ros2_ws/install/share/ball_vision/config/competition.yaml`（`minimum_fill=0.58`），与 `assets/reference_bag` 的参考结果同参数；调试配置的 `0.5` 只用于调参观察，不用于任务一取证。
+任务一取证固定使用 `config=$PWD/ros2_ws/install/share/ball_vision/config/competition.yaml`（`minimum_fill=0.588`），与 `assets/reference_bag` 的参考结果同参数；调试配置的 `0.5` 只用于调参观察，不用于任务一取证。
 
 > 本节手动流程沿用 `runs/replay_results`；自动证据脚本使用 `runs/verify_replay_results`，两者独立，不要混用。
 
@@ -125,8 +125,8 @@ ros2 launch ball_vision ball_pipeline.launch.py video:="$PWD/assets/clip_a.mp4" 
 
 ## 调试与比赛配置
 
-- 调试配置：`profile` 默认 `debug`，不传 `config` 时加载 `config/debug.yaml`，`minimum_fill=0.5`，比比赛阈值宽松，便于观察。旧命令仍能运行，但默认阈值从原来的 `0.58` 变为 `0.5`。
-- 比赛配置：传 `profile:=competition`，不传 `config` 时加载 `config/competition.yaml`，`minimum_fill=0.58`。
+- 调试配置：`profile` 默认 `debug`，不传 `config` 时加载 `config/debug.yaml`，`minimum_fill=0.58`，比比赛阈值宽松，便于观察。旧命令仍能运行，但默认阈值从原来的 `0.58` 变为 `0.5`。
+- 比赛配置：传 `profile:=competition`，不传 `config` 时加载 `config/competition.yaml`，`minimum_fill=0.588`。
 - 显式配置：`config:=...` 仍可覆盖 profile 对应的默认文件，例如 `config:=$PWD/cases/params/explicit_default.yaml`。
 - 判据：`profile=competition` 时必须显式写入 `minimum_fill`，且必须是 float；其余四个阈值键允许缺省并回退默认值。`profile=debug` 时所有阈值键都允许缺省。
 
@@ -250,3 +250,15 @@ python3 ros2_ws/scripts/benchmark.py assets/clip_b.mp4 runs/task04_b_latest --po
 | 两类错误在比赛配置下被拒绝且未启动节点 | `submission/task02-evidence.md` 第 3-4 节 | `bash ros2_ws/scripts/verify_task2.sh` |
 | 显式 0.58 可启动、生效值含来源标注 | `submission/task02-evidence.md` 第 2 节 | `bash ros2_ws/scripts/verify_task2.sh` |
 | 运行中改参后第 80 帧行为变化（80/196/312） | `submission/task02-evidence.md` 第 5 节 | `bash ros2_ws/scripts/verify_task2.sh` |
+
+## 任务四稳定性复测
+
+单次实验会受启动竞态影响，因此另有一键复测（每种配置默认 3 次）：
+
+```bash
+bash ros2_ws/scripts/repeat_task04.sh          # REPEATS=3、SETTLE=2
+```
+
+它调用 `benchmark.py --settle-seconds 2`：录包报告已订阅两个话题后再等 2 秒才恢复供图，
+避免“刚发现话题、DDS 端点未匹配”就喂第一帧。结果写入 `submission/task04-stability.md`，
+并用每组 P95 的中位那次重写 `submission/task04-metrics.csv`。
