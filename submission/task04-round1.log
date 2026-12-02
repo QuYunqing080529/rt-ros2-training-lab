@@ -1,0 +1,36 @@
+== 清掉旧产物 ==
+== 跑 3 配置 × 3 次 ==
+--- a_fifo run 1 ---
+settling 2s after subscriptions
+{'video': 'clip_a.mp4', 'policy': 'fifo', 'published': 116, 'processed': 86, 'skipped': 30, 'received': 86, 'valid_age_ms': 100.0, 'valid_results': 2, 'over_valid_age': 84, 'age_p95_ms': 471.79, 'app_wait_p95_ms': 419.89, 'raw_recorded': 116, 'raw_missing': 0}
+--- a_fifo run 2 ---
+settling 2s after subscriptions
+{'video': 'clip_a.mp4', 'policy': 'fifo', 'published': 116, 'processed': 86, 'skipped': 30, 'received': 86, 'valid_age_ms': 100.0, 'valid_results': 3, 'over_valid_age': 83, 'age_p95_ms': 459.34, 'app_wait_p95_ms': 407.7, 'raw_recorded': 116, 'raw_missing': 0}
+--- a_fifo run 3 ---
+settling 2s after subscriptions
+{'video': 'clip_a.mp4', 'policy': 'fifo', 'published': 116, 'processed': 86, 'skipped': 30, 'received': 86, 'valid_age_ms': 100.0, 'valid_results': 3, 'over_valid_age': 83, 'age_p95_ms': 463.23, 'app_wait_p95_ms': 411.61, 'raw_recorded': 116, 'raw_missing': 0}
+--- a_latest run 1 ---
+settling 2s after subscriptions
+{'video': 'clip_a.mp4', 'policy': 'latest', 'published': 116, 'processed': 77, 'skipped': 39, 'received': 77, 'valid_age_ms': 100.0, 'valid_results': 77, 'over_valid_age': 0, 'age_p95_ms': 83.82, 'app_wait_p95_ms': 31.97, 'raw_recorded': 116, 'raw_missing': 0}
+--- a_latest run 2 ---
+settling 2s after subscriptions
+{'video': 'clip_a.mp4', 'policy': 'latest', 'published': 116, 'processed': 77, 'skipped': 39, 'received': 77, 'valid_age_ms': 100.0, 'valid_results': 77, 'over_valid_age': 0, 'age_p95_ms': 84.41, 'app_wait_p95_ms': 32.34, 'raw_recorded': 116, 'raw_missing': 0}
+--- a_latest run 3 ---
+settling 2s after subscriptions
+{'video': 'clip_a.mp4', 'policy': 'latest', 'published': 116, 'processed': 77, 'skipped': 39, 'received': 77, 'valid_age_ms': 100.0, 'valid_results': 77, 'over_valid_age': 0, 'age_p95_ms': 84.93, 'app_wait_p95_ms': 31.91, 'raw_recorded': 116, 'raw_missing': 0}
+--- b_latest run 1 ---
+settling 2s after subscriptions
+{'video': 'clip_b.mp4', 'policy': 'latest', 'published': 101, 'processed': 67, 'skipped': 34, 'received': 67, 'valid_age_ms': 100.0, 'valid_results': 67, 'over_valid_age': 0, 'age_p95_ms': 84.45, 'app_wait_p95_ms': 32.36, 'raw_recorded': 101, 'raw_missing': 0}
+--- b_latest run 2 ---
+settling 2s after subscriptions
+{'video': 'clip_b.mp4', 'policy': 'latest', 'published': 101, 'processed': 67, 'skipped': 34, 'received': 67, 'valid_age_ms': 100.0, 'valid_results': 67, 'over_valid_age': 0, 'age_p95_ms': 84.12, 'app_wait_p95_ms': 32.4, 'raw_recorded': 101, 'raw_missing': 0}
+--- b_latest run 3 ---
+settling 2s after subscriptions
+{'video': 'clip_b.mp4', 'policy': 'latest', 'published': 101, 'processed': 67, 'skipped': 34, 'received': 67, 'valid_age_ms': 100.0, 'valid_results': 67, 'over_valid_age': 0, 'age_p95_ms': 83.27, 'app_wait_p95_ms': 31.25, 'raw_recorded': 101, 'raw_missing': 0}
+A/fifo: p95 min=459.34 median=463.23 max=471.79 over_valid 83..84 missing 0..0 -> 选中第 3 次（p95=463.23）
+A/latest: p95 min=83.82 median=84.41 max=84.93 over_valid 0..0 missing 0..0 -> 选中第 2 次（p95=84.41）
+B/latest: p95 min=83.27 median=84.12 max=84.45 over_valid 0..0 missing 0..0 -> 选中第 2 次（p95=84.12）
+wrote submission/task04-metrics.csv
+['A', 'fifo', 1, '100', '116', '86', '30', '86', '3', '463.23', '116', '0', '否（over_valid_age=83, valid_results=3/86）', '是']
+['A', 'latest', 1, '100', '116', '77', '39', '77', '77', '84.41', '116', '0', '是', '是']
+['B', 'latest', 1, '100', '101', '67', '34', '67', '67', '84.12', '101', '0', '是', '是']

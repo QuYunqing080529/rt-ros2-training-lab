@@ -5,7 +5,9 @@
 - WSL2 Ubuntu 24.04
 - ROS 2 Jazzy
 - 分支：`feat/ros2-basics-self`
-- 干净 clone 的提交：`1bbf9edd0da357800bd6d692156a7ac6ead7508c`
+- 四份证据对应的代码提交：`e9e3a0a2c363b35292ba002cb5192f58314351b4`
+- 干净 clone 回归完成于 `1bbf9ed`；其后的阈值口径、快照与稳定性改动已在本分支重新取证，四份 `task0*-evidence.md` 均在该提交上由脚本重新生成
+- 证据之后的提交只修改 `submission/` 下的证据与说明，不含功能改动
 - 回归使用 `ROS_DOMAIN_ID=142`，与日常开发隔离
 - 构建命令：
 
@@ -51,3 +53,15 @@ colcon build --merge-install --symlink-install
 - 任务一取证固定使用比赛配置 `competition.yaml`（`minimum_fill=0.58`），与 `assets/reference_bag` 同参数。
 - 任务四 benchmark 不传 `config`，使用安装后的 `config/debug.yaml`（`minimum_fill=0.58`）；该阈值已写入 `submission/task04-evidence.md` 第 1 节。
 - 运行时配置、launch 与服务/动作协议均未改动 `detection.py` 的算法和 `preview.py` 的状态机语义。
+
+## 证据与提交的对应关系
+
+| 证据文件 | 生成命令 | 记录/对应的代码提交 |
+| --- | --- | --- |
+| `task01-evidence.md` | `ros2_ws/scripts/verify_task1.sh` | `e9e3a0a` |
+| `task02-evidence.md` | `ros2_ws/scripts/verify_task2.sh` | `e9e3a0a` |
+| `task03-evidence.md` | `ros2_ws/scripts/verify_task3.sh` | `e9e3a0a` |
+| `task04-evidence.md` | `ros2_ws/scripts/verify_task4.sh` | `e9e3a0a` |
+| `task04-stability.md` | `ros2_ws/scripts/repeat_task04.sh`（第二轮）+ 第一轮原始日志 `task04-round1.log` | `e9e3a0a` |
+
+每份证据第 1 节都记录了 `git rev-parse HEAD` 与 `git describe --always --dirty`，可逐份核对。

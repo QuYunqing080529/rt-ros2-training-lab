@@ -9,7 +9,7 @@ git rev-parse HEAD
 ```
 
 ```text
-05ec568b1d3c2444c20ba302dbcc5b08de249360
+e9e3a0a2c363b35292ba002cb5192f58314351b4
 ```
 
 ```bash
@@ -28,7 +28,6 @@ git status --short
 
 ```text
  M submission/task01-evidence.md
- M submission/task02-evidence.md
 ```
 
 说明：本文件生成时会被改写，因此 `git status --short` 会显示它自身被修改；判断代码工作区是否干净请看上面 `git diff --stat HEAD -- ':!submission'` 是否为空。
@@ -46,7 +45,7 @@ printenv ROS_DOMAIN_ID
 ```
 
 ```text
-42
+44
 ```
 
 ```bash
@@ -85,7 +84,7 @@ Node namespace: /
 Topic type: sensor_msgs/msg/Image
 Topic type hash: RIHS01_d31d41a9a4c4bc8eae9be757b0beed306564f7526c88ea6a4588fb9582527d47
 Endpoint type: PUBLISHER
-GID: 01.0f.f4.d1.91.96.64.f8.00.00.00.00.00.00.13.03
+GID: 01.0f.f4.d1.11.43.6b.fd.00.00.00.00.00.00.13.03
 QoS profile:
   Reliability: BEST_EFFORT
   History (Depth): UNKNOWN
@@ -102,7 +101,7 @@ Node namespace: /
 Topic type: sensor_msgs/msg/Image
 Topic type hash: RIHS01_d31d41a9a4c4bc8eae9be757b0beed306564f7526c88ea6a4588fb9582527d47
 Endpoint type: SUBSCRIPTION
-GID: 01.0f.f4.d1.92.96.bd.24.00.00.00.00.00.00.15.04
+GID: 01.0f.f4.d1.12.43.bd.ce.00.00.00.00.00.00.15.04
 QoS profile:
   Reliability: BEST_EFFORT
   History (Depth): UNKNOWN
@@ -172,7 +171,7 @@ Node namespace: /
 Topic type: sensor_msgs/msg/Image
 Topic type hash: RIHS01_d31d41a9a4c4bc8eae9be757b0beed306564f7526c88ea6a4588fb9582527d47
 Endpoint type: SUBSCRIPTION
-GID: 01.0f.f4.d1.57.97.19.17.00.00.00.00.00.00.15.04
+GID: 01.0f.f4.d1.b9.43.24.37.00.00.00.00.00.00.15.04
 QoS profile:
   Reliability: BEST_EFFORT
   History (Depth): UNKNOWN
@@ -216,7 +215,7 @@ Node namespace: /
 Topic type: sensor_msgs/msg/Image
 Topic type hash: RIHS01_d31d41a9a4c4bc8eae9be757b0beed306564f7526c88ea6a4588fb9582527d47
 Endpoint type: PUBLISHER
-GID: 01.0f.f4.d1.03.98.0f.83.00.00.00.00.00.00.14.03
+GID: 01.0f.f4.d1.30.44.80.f0.00.00.00.00.00.00.14.03
 QoS profile:
   Reliability: RELIABLE
   History (Depth): UNKNOWN
@@ -233,7 +232,7 @@ Node namespace: /
 Topic type: sensor_msgs/msg/Image
 Topic type hash: RIHS01_d31d41a9a4c4bc8eae9be757b0beed306564f7526c88ea6a4588fb9582527d47
 Endpoint type: SUBSCRIPTION
-GID: 01.0f.f4.d1.57.97.19.17.00.00.00.00.00.00.15.04
+GID: 01.0f.f4.d1.b9.43.24.37.00.00.00.00.00.00.15.04
 QoS profile:
   Reliability: BEST_EFFORT
   History (Depth): UNKNOWN
@@ -266,7 +265,7 @@ grep -m1 'subscription_depth' runs/verify_bag_launch.log
 ```
 
 ```text
-[detector-1] [INFO] [1796224822.571143809] [detector]: subscription_depth=10 pending_policy=inline
+[detector-1] [INFO] [1796235766.961821200] [detector]: subscription_depth=10 pending_policy=inline
 ```
 
 说明：

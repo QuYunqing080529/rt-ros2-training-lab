@@ -9,7 +9,7 @@ git rev-parse HEAD
 ```
 
 ```text
-bb78b782862696841f151b5e82c6205f85dfe285
+e9e3a0a2c363b35292ba002cb5192f58314351b4
 ```
 
 ```bash
@@ -25,7 +25,7 @@ printenv ROS_DOMAIN_ID
 ```
 
 ```text
-42
+44
 ```
 
 ```bash
@@ -37,19 +37,20 @@ ros2 launch ball_vision ball_pipeline.launch.py video:=/home/QYQ/rt_vision/rt-ro
 ```
 
 ```text
-[INFO] [launch]: All log files can be found below /home/QYQ/.ros/log/2026-12-03-01-36-34-186615-DESKTOP-UPNISAJ-70721
+[INFO] [launch]: All log files can be found below /home/QYQ/.ros/log/2026-12-03-02-23-36-868636-DESKTOP-UPNISAJ-84002
 [INFO] [launch]: Default logging verbosity is set to INFO
 [ball_pipeline] profile=debug config=/home/QYQ/rt_vision/rt-ros2-training-lab/ros2_ws/install/share/ball_vision/config/debug.yaml
 [ball_pipeline] effective thresholds: hsv_low=[0, 65, 45] (来自配置), hsv_high=[16, 255, 255] (来自配置), minimum_fill=0.58 (来自配置), minimum_radius=7.0 (来自配置), maximum_radius_fraction=0.13 (来自配置)
-[INFO] [video_source-1]: process started with pid [70733]
-[INFO] [detector-2]: process started with pid [70734]
-[INFO] [preview-3]: process started with pid [70735]
-[INFO] [review-4]: process started with pid [70736]
-[detector-2] [INFO] [1796232995.681682098] [detector]: Effective minimum_fill=0.58
-[video_source-1] [INFO] [1796232995.725866675] [video_source]: Source started at 30 fps
-[detector-2] [INFO] [1796232995.849189483] [detector]: subscription_depth=10 pending_policy=inline
-[detector-2] [INFO] [1796232995.850079172] [detector]: pending_queue_capacity=0
-[preview-3] [INFO] [1796232996.868275726] [preview]: STATS received=0 valid=0 detected=0
+[INFO] [video_source-1]: process started with pid [84016]
+[INFO] [detector-2]: process started with pid [84017]
+[INFO] [preview-3]: process started with pid [84018]
+[INFO] [review-4]: process started with pid [84019]
+[detector-2] [INFO] [1796235817.971883117] [detector]: Effective minimum_fill=0.58
+[video_source-1] [INFO] [1796235817.990934818] [video_source]: Source started at 30 fps
+[detector-2] [INFO] [1796235818.137354309] [detector]: subscription_depth=10 pending_policy=inline
+[detector-2] [INFO] [1796235818.138517458] [detector]: pending_queue_capacity=0
+[preview-3] [INFO] [1796235819.174973801] [preview]: STATS received=0 valid=0 detected=0
+[preview-3] [INFO] [1796235820.158121464] [preview]: STATS received=0 valid=0 detected=0
 ```
 
 ## 2. 场景 A：无缓存图时服务失败
@@ -80,9 +81,9 @@ python3 (snapshot detected-frame probe)
 ```
 
 ```text
-CALL trigger_stamp_ns=1796233004822093829 detections=1 success=True message=/home/QYQ/rt_vision/rt-ros2-training-lab/runs/task03_snapshots/snapshot_1796233004822093829_000000.png stamp_ns=1796233004822093829 frame_id=camera_optical_frame
-IMAGE path=/home/QYQ/rt_vision/rt-ros2-training-lab/runs/task03_snapshots/snapshot_1796233004822093829_000000.png width=416 height=300 green_pixels=852 valid_components=1
-SNAPSHOT_OK stamp_ns=1796233004822093829 trigger_stamp_ns=1796233004822093829 frame_id=camera_optical_frame
+CALL trigger_stamp_ns=1796235825694284022 detections=1 success=True message=/home/QYQ/rt_vision/rt-ros2-training-lab/runs/task03_snapshots/snapshot_1796235825694284022_000000.png stamp_ns=1796235825694284022 frame_id=camera_optical_frame
+IMAGE path=/home/QYQ/rt_vision/rt-ros2-training-lab/runs/task03_snapshots/snapshot_1796235825694284022_000000.png width=416 height=300 green_pixels=852 valid_components=1
+SNAPSHOT_OK stamp_ns=1796235825694284022 trigger_stamp_ns=1796235825694284022 frame_id=camera_optical_frame
 ```
 
 `snapshot detected-frame probe` rc=0
@@ -132,10 +133,3 @@ Result: Canceled; these counts are partial; frames=24; detections=0
 
 PASS: task 3 verification complete
 
-
-## 6. 归档的验收快照
-
-```text
-submission/task03-snapshots/task03-snapshot.png
-来源：本次 verify_task3.sh 在检出帧上保存的快照（脚本已限定检测框完整落在画面内、四周留 8 px）。
-```
