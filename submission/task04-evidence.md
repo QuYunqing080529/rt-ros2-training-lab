@@ -198,7 +198,7 @@ bash ros2_ws/scripts/repeat_task04.sh
 ```
 
 共完成两轮 3×3 复测（18 次），两轮都满足：三组原图缺录 0 帧；latest 两组 `over_valid_age=0`
-（每次结果全在 100 ms 内）；fifo 基线每次 `over_valid_age` 均为 83、P95 在 459–472 ms。
+（每次结果全在 100 ms 内）；fifo 基线每次 `over_valid_age` 为 83–84、P95 在 459–472 ms。
 第一轮逐次数据与原始日志见 `submission/task04-stability.md` 与 `submission/task04-round1.log`，
 第二轮由 `repeat_task04.sh` 生成。指标表取第二轮每组 P95 的中位那次。
 断言未放宽：`raw_missing == 0` 与 `over_valid_age == 0` 仍是硬条件。
