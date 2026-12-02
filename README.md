@@ -161,7 +161,34 @@ python3 ros2_ws/scripts/validate_config.py \
 ros2 launch ball_vision ball_pipeline.launch.py video:="$PWD/assets/clip_a.mp4" paused:=true snapshot_input:=true review:=true
 ```
 
-需要生成画面时将 `/video_source` 的 `paused` 改为 `false`。快照放在 `runs/snapshots/`，成功应答应报告保存路径。动作的两个起始用例：
+需要生成画面时将 `/video_source` 的 `paused` 改为 `false`。快照默认放在 `runs/snapshots/`，可用 `snapshot_dir:=...` 覆盖。
+
+```bash
+ros2 service call /preview/save_snapshot std_srvs/srv/Trigger "{}"
+```
+
+失败应答示例（无缓存或未开启快照订阅）：
+
+```text
+success=False
+message='snapshot_input is disabled; restart preview with snapshot_input:=true'
+```
+
+```text
+success=False
+message='no debug image received yet; unpause /video_source and retry'
+```
+
+成功应答示例：
+
+```text
+success=True
+message='/绝对路径/runs/snapshots/snapshot_1700000002666666666_000000.png stamp_ns=1700000002666666666 frame_id=camera_optical_frame'
+```
+
+选择服务还是动作：保存快照是一次请求-应答、需要同步返回保存路径或明确失败原因，所以用服务；复查是一条可能持续较久、需要进度反馈和可取消的长任务，所以用动作。
+
+动作的两个起始用例：
 
 ```bash
 ros2 run ball_vision review_client "$PWD/assets/reference_bag" --start-frame 75 --frame-count 30
@@ -197,3 +224,11 @@ python3 ros2_ws/scripts/benchmark.py assets/clip_a.mp4 runs/task04_a_fifo --poli
 | 116 帧时间戳全配对，空/非空不匹配为 0，框差为 0 px | `submission/task01-evidence.md` 第 4 节 | `bash ros2_ws/scripts/verify_task1.sh` |
 | 第 94 帧检测消息存在且 `detections=0` | `submission/task01-evidence.md` 第 5 节 | `python3 ros2_ws/scripts/export_frames.py assets/reference_bag --frames 80,94,104 --out submission/task01-frames --detections runs/verify_replay_results --draw` |
 | 三帧 PNG、框选 PNG 与 `frames.csv`（含 `frame_id`） | `submission/task01-frames/` | 同上一行的导出命令 |
+
+## 任务三证据索引
+
+| 验收条件 | 证据位置 | 复跑命令 |
+| --- | --- | --- |
+| 无缓存图时服务返回明确失败 | `submission/task03-evidence.md` 第 2 节 | `bash ros2_ws/scripts/verify_task3.sh` |
+| 检出帧快照包含绿色检测圈，且 stamp 与触发检测一致 | `submission/task03-evidence.md` 第 3 节 | `bash ros2_ws/scripts/verify_task3.sh` |
+| 完整复查 `SUCCEEDED`、取消复查 `CANCELED` 且统计为部分 | `submission/task03-evidence.md` 第 4、5 节 | `bash ros2_ws/scripts/verify_task3.sh` |
