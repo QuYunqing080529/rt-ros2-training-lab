@@ -9,7 +9,15 @@ git rev-parse HEAD
 ```
 
 ```text
-e9e3a0a2c363b35292ba002cb5192f58314351b4
+f80dbdb9964aa8ad794e357668bb2a6afd616c29
+```
+
+```bash
+git describe --always --dirty
+```
+
+```text
+f80dbdb-dirty
 ```
 
 ```bash
@@ -25,7 +33,7 @@ printenv ROS_DOMAIN_ID
 ```
 
 ```text
-44
+45
 ```
 
 ```bash
@@ -37,20 +45,20 @@ ros2 launch ball_vision ball_pipeline.launch.py video:=/home/QYQ/rt_vision/rt-ro
 ```
 
 ```text
-[INFO] [launch]: All log files can be found below /home/QYQ/.ros/log/2026-12-03-02-23-36-868636-DESKTOP-UPNISAJ-84002
+[INFO] [launch]: All log files can be found below /home/QYQ/.ros/log/2026-12-03-02-57-50-915098-DESKTOP-UPNISAJ-90376
 [INFO] [launch]: Default logging verbosity is set to INFO
 [ball_pipeline] profile=debug config=/home/QYQ/rt_vision/rt-ros2-training-lab/ros2_ws/install/share/ball_vision/config/debug.yaml
 [ball_pipeline] effective thresholds: hsv_low=[0, 65, 45] (来自配置), hsv_high=[16, 255, 255] (来自配置), minimum_fill=0.58 (来自配置), minimum_radius=7.0 (来自配置), maximum_radius_fraction=0.13 (来自配置)
-[INFO] [video_source-1]: process started with pid [84016]
-[INFO] [detector-2]: process started with pid [84017]
-[INFO] [preview-3]: process started with pid [84018]
-[INFO] [review-4]: process started with pid [84019]
-[detector-2] [INFO] [1796235817.971883117] [detector]: Effective minimum_fill=0.58
-[video_source-1] [INFO] [1796235817.990934818] [video_source]: Source started at 30 fps
-[detector-2] [INFO] [1796235818.137354309] [detector]: subscription_depth=10 pending_policy=inline
-[detector-2] [INFO] [1796235818.138517458] [detector]: pending_queue_capacity=0
-[preview-3] [INFO] [1796235819.174973801] [preview]: STATS received=0 valid=0 detected=0
-[preview-3] [INFO] [1796235820.158121464] [preview]: STATS received=0 valid=0 detected=0
+[INFO] [video_source-1]: process started with pid [90388]
+[INFO] [detector-2]: process started with pid [90389]
+[INFO] [preview-3]: process started with pid [90390]
+[INFO] [review-4]: process started with pid [90391]
+[detector-2] [INFO] [1796237872.289209533] [detector]: Effective minimum_fill=0.58
+[video_source-1] [INFO] [1796237872.373872376] [video_source]: Source started at 30 fps
+[detector-2] [INFO] [1796237872.489654111] [detector]: subscription_depth=10 pending_policy=inline
+[detector-2] [INFO] [1796237872.490251522] [detector]: pending_queue_capacity=0
+[preview-3] [INFO] [1796237873.544823248] [preview]: STATS received=0 valid=0 detected=0
+[preview-3] [INFO] [1796237874.518731625] [preview]: STATS received=0 valid=0 detected=0
 ```
 
 ## 2. 场景 A：无缓存图时服务失败
@@ -81,9 +89,9 @@ python3 (snapshot detected-frame probe)
 ```
 
 ```text
-CALL trigger_stamp_ns=1796235825694284022 detections=1 success=True message=/home/QYQ/rt_vision/rt-ros2-training-lab/runs/task03_snapshots/snapshot_1796235825694284022_000000.png stamp_ns=1796235825694284022 frame_id=camera_optical_frame
-IMAGE path=/home/QYQ/rt_vision/rt-ros2-training-lab/runs/task03_snapshots/snapshot_1796235825694284022_000000.png width=416 height=300 green_pixels=852 valid_components=1
-SNAPSHOT_OK stamp_ns=1796235825694284022 trigger_stamp_ns=1796235825694284022 frame_id=camera_optical_frame
+CALL trigger_stamp_ns=1796237879337320280 detections=1 success=True message=/home/QYQ/rt_vision/rt-ros2-training-lab/runs/task03_snapshots/snapshot_1796237879337320280_000000.png stamp_ns=1796237879337320280 frame_id=camera_optical_frame
+IMAGE path=/home/QYQ/rt_vision/rt-ros2-training-lab/runs/task03_snapshots/snapshot_1796237879337320280_000000.png width=416 height=300 green_pixels=852 valid_components=1
+SNAPSHOT_OK stamp_ns=1796237879337320280 trigger_stamp_ns=1796237879337320280 frame_id=camera_optical_frame
 ```
 
 `snapshot detected-frame probe` rc=0
@@ -125,10 +133,23 @@ Feedback: 10 frames, 0 detections
 Feedback: 20 frames, 0 detections
 Cancellation acknowledged
 Status: CANCELED
-Result: Canceled; these counts are partial; frames=24; detections=0
+Result: Canceled; these counts are partial; frames=22; detections=0
 ```
 
 `cancel review` rc=0
+
+## 6. 场景 E：snapshot_input 未开启时的失败应答
+
+```bash
+python3 (snapshot disabled probe)
+```
+
+```text
+success=False
+message=snapshot_input is disabled; restart preview with snapshot_input:=true
+```
+
+`snapshot disabled probe` rc=0
 
 
 PASS: task 3 verification complete

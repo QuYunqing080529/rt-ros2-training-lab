@@ -9,7 +9,15 @@ git rev-parse HEAD
 ```
 
 ```text
-e9e3a0a2c363b35292ba002cb5192f58314351b4
+f80dbdb9964aa8ad794e357668bb2a6afd616c29
+```
+
+```bash
+git describe --always --dirty
+```
+
+```text
+f80dbdb-dirty
 ```
 
 ```bash
@@ -45,7 +53,7 @@ printenv ROS_DOMAIN_ID
 ```
 
 ```text
-44
+45
 ```
 
 ```bash
@@ -84,7 +92,7 @@ Node namespace: /
 Topic type: sensor_msgs/msg/Image
 Topic type hash: RIHS01_d31d41a9a4c4bc8eae9be757b0beed306564f7526c88ea6a4588fb9582527d47
 Endpoint type: PUBLISHER
-GID: 01.0f.f4.d1.11.43.6b.fd.00.00.00.00.00.00.13.03
+GID: 01.0f.f4.d1.c8.5b.c6.d9.00.00.00.00.00.00.13.03
 QoS profile:
   Reliability: BEST_EFFORT
   History (Depth): UNKNOWN
@@ -101,7 +109,7 @@ Node namespace: /
 Topic type: sensor_msgs/msg/Image
 Topic type hash: RIHS01_d31d41a9a4c4bc8eae9be757b0beed306564f7526c88ea6a4588fb9582527d47
 Endpoint type: SUBSCRIPTION
-GID: 01.0f.f4.d1.12.43.bd.ce.00.00.00.00.00.00.15.04
+GID: 01.0f.f4.d1.c9.5b.39.2c.00.00.00.00.00.00.15.04
 QoS profile:
   Reliability: BEST_EFFORT
   History (Depth): UNKNOWN
@@ -171,7 +179,7 @@ Node namespace: /
 Topic type: sensor_msgs/msg/Image
 Topic type hash: RIHS01_d31d41a9a4c4bc8eae9be757b0beed306564f7526c88ea6a4588fb9582527d47
 Endpoint type: SUBSCRIPTION
-GID: 01.0f.f4.d1.b9.43.24.37.00.00.00.00.00.00.15.04
+GID: 01.0f.f4.d1.7e.5c.4a.08.00.00.00.00.00.00.15.04
 QoS profile:
   Reliability: BEST_EFFORT
   History (Depth): UNKNOWN
@@ -215,7 +223,7 @@ Node namespace: /
 Topic type: sensor_msgs/msg/Image
 Topic type hash: RIHS01_d31d41a9a4c4bc8eae9be757b0beed306564f7526c88ea6a4588fb9582527d47
 Endpoint type: PUBLISHER
-GID: 01.0f.f4.d1.30.44.80.f0.00.00.00.00.00.00.14.03
+GID: 01.0f.f4.d1.fe.5c.6b.63.00.00.00.00.00.00.14.03
 QoS profile:
   Reliability: RELIABLE
   History (Depth): UNKNOWN
@@ -232,7 +240,7 @@ Node namespace: /
 Topic type: sensor_msgs/msg/Image
 Topic type hash: RIHS01_d31d41a9a4c4bc8eae9be757b0beed306564f7526c88ea6a4588fb9582527d47
 Endpoint type: SUBSCRIPTION
-GID: 01.0f.f4.d1.b9.43.24.37.00.00.00.00.00.00.15.04
+GID: 01.0f.f4.d1.7e.5c.4a.08.00.00.00.00.00.00.15.04
 QoS profile:
   Reliability: BEST_EFFORT
   History (Depth): UNKNOWN
@@ -265,7 +273,7 @@ grep -m1 'subscription_depth' runs/verify_bag_launch.log
 ```
 
 ```text
-[detector-1] [INFO] [1796235766.961821200] [detector]: subscription_depth=10 pending_policy=inline
+[detector-1] [INFO] [1796237821.401795787] [detector]: subscription_depth=10 pending_policy=inline
 ```
 
 说明：
