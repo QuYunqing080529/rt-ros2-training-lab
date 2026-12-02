@@ -89,6 +89,8 @@ ros2 topic info /camera/image_raw -v
 
 上面的启动入口已经提供视频模式。预置录包为 `assets/reference_bag`，其中包含片段 A 的原图和参考检测结果。用 `ros2 bag info assets/reference_bag` 查看话题。回放只提供原图，重新生成的检测结果另录成一个 MCAP 包，可用下列脚本核对。
 
+任务一取证固定使用 `config=$PWD/ros2_ws/install/share/ball_vision/config/competition.yaml`（`minimum_fill=0.58`），与 `assets/reference_bag` 的参考结果同参数；调试配置的 `0.5` 只用于调参观察，不用于任务一取证。
+
 > 本节手动流程沿用 `runs/replay_results`；自动证据脚本使用 `runs/verify_replay_results`，两者独立，不要混用。
 
 ```bash

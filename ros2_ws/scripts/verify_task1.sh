@@ -21,8 +21,9 @@ EXPORT_LOG="$RUNS/verify_export.log"
 COMPARE_LOG="$RUNS/verify_compare.log"
 REPLAY_BAG="$RUNS/verify_replay_results"
 
-VIDEO_CMD='ros2 launch ball_vision ball_pipeline.launch.py video:="$PWD/assets/clip_a.mp4"'
-BAG_CMD='ros2 launch ball_vision ball_pipeline.launch.py use_video_source:=false use_live_age:=false'
+CONFIG="$ROOT/ros2_ws/install/share/ball_vision/config/competition.yaml"
+VIDEO_CMD="ros2 launch ball_vision ball_pipeline.launch.py config:=$CONFIG video:=\"\$PWD/assets/clip_a.mp4\""
+BAG_CMD="ros2 launch ball_vision ball_pipeline.launch.py config:=$CONFIG use_video_source:=false use_live_age:=false"
 RECORD_CMD='ros2 bag record -s mcap -o runs/verify_replay_results --topics /ball/detection'
 PLAY_CMD='ros2 bag play assets/reference_bag --topics /camera/image_raw --rate 0.5 --delay 3'
 EXPORT_CMD='python3 ros2_ws/scripts/export_frames.py assets/reference_bag --frames 80,94,104 --out submission/task01-frames --detections runs/verify_replay_results --draw'
@@ -59,15 +60,16 @@ start_bg() {
   local log=$1
   shift
   python3 -c "$WRAPPER" "$@" >"$log" 2>&1 &
-  echo $!
+  BG_PID=$!
 }
 
 stop_bg() {
   local pid=$1 timeout=$2 name=$3 allow_kill=${4:-1}
   local pgid i
+  LAST_WAIT_RC=0
   [[ -n "$pid" ]] || return 0
   if ! is_running "$pid"; then
-    wait "$pid" 2>/dev/null || true
+    wait "$pid" 2>/dev/null || LAST_WAIT_RC=$?
     return 0
   fi
   pgid=$(ps -o pgid= -p "$pid" 2>/dev/null | tr -d ' ')
@@ -78,7 +80,7 @@ stop_bg() {
   fi
   for ((i = 0; i < timeout * 10; i++)); do
     if ! is_running "$pid"; then
-      wait "$pid" 2>/dev/null || true
+      wait "$pid" 2>/dev/null || LAST_WAIT_RC=$?
       return 0
     fi
     sleep 0.1
@@ -90,7 +92,7 @@ stop_bg() {
     else
       kill -KILL "$pid" 2>/dev/null || true
     fi
-    wait "$pid" 2>/dev/null || true
+    wait "$pid" 2>/dev/null || LAST_WAIT_RC=$?
   fi
   return 1
 }
@@ -100,7 +102,8 @@ wait_pid() {
   for ((i = 0; i < timeout * 10; i++)); do
     stat=$(ps -o stat= -p "$pid" 2>/dev/null | tr -d ' ' || true)
     if [[ -z "$stat" || "$stat" == Z* ]]; then
-      wait "$pid" 2>/dev/null || true
+      LAST_WAIT_RC=0
+      wait "$pid" 2>/dev/null || LAST_WAIT_RC=$?
       return 0
     fi
     sleep 0.1
@@ -191,6 +194,11 @@ append_cmd_output() {
   } >>"$EVIDENCE"
 }
 
+append_rc() {
+  local label=$1 rc=$2
+  printf '`%s` rc=%s\n\n' "$label" "$rc" >>"$EVIDENCE"
+}
+
 cleanup() {
   local rc=$?
   set +e
@@ -268,7 +276,8 @@ STEP="video mode"
   echo '```'
   echo
 } >>"$EVIDENCE"
-VIDEO_PID=$(start_bg "$VIDEO_LOG" ros2 launch ball_vision ball_pipeline.launch.py "video:=$ROOT/assets/clip_a.mp4")
+start_bg "$VIDEO_LOG" ros2 launch ball_vision ball_pipeline.launch.py config:="$CONFIG" "video:=$ROOT/assets/clip_a.mp4"
+VIDEO_PID=$BG_PID
 wait_for_log "$VIDEO_LOG" "STATS" 30 || fail "video launch did not reach STATS"
 sleep 0.5
 
@@ -294,6 +303,9 @@ append_cmd_output "ros2 topic info -v /camera/image_raw | grep -c 'Endpoint type
 grep -qx '/video_source' <<<"$video_nodes" || fail "video mode node list lacks /video_source"
 
 stop_bg "$VIDEO_PID" 20 "video launch" 1 || fail "video launch did not stop"
+video_launch_rc=$LAST_WAIT_RC
+append_rc "video launch" "$video_launch_rc"
+[[ "$video_launch_rc" == "0" ]] || fail "video launch exited with $video_launch_rc"
 VIDEO_PID=""
 wait_nodes_empty 15 || fail "nodes remain after video mode"
 
@@ -315,7 +327,8 @@ STEP="bag mode"
   echo '```'
   echo
 } >>"$EVIDENCE"
-BAG_PID=$(start_bg "$BAG_LOG" ros2 launch ball_vision ball_pipeline.launch.py use_video_source:=false use_live_age:=false)
+start_bg "$BAG_LOG" ros2 launch ball_vision ball_pipeline.launch.py config:="$CONFIG" use_video_source:=false use_live_age:=false
+BAG_PID=$BG_PID
 wait_for_log "$BAG_LOG" "STATS" 30 || fail "bag launch did not reach STATS"
 bag_pre_info=$(wait_for_topic_info 20) || fail "bag mode topic info never appeared"
 sleep 0.5
@@ -334,13 +347,15 @@ if grep -qx '/video_source' <<<"$bag_pre_nodes"; then
   fail "/video_source is present in bag mode node list"
 fi
 
-RECORD_PID=$(start_bg "$RECORD_LOG" ros2 bag record -s mcap -o "$REPLAY_BAG" --topics /ball/detection)
+start_bg "$RECORD_LOG" ros2 bag record -s mcap -o "$REPLAY_BAG" --topics /ball/detection
+RECORD_PID=$BG_PID
 wait_for_log "$RECORD_LOG" "Subscribed to topic '/ball/detection'" 30 || fail "bag record did not subscribe"
 # Discovery is logged before DDS endpoints necessarily match; without this
 # settle time the first frames of the bag can be published before recording.
 sleep 2
 
-PLAY_PID=$(start_bg "$PLAY_LOG" ros2 bag play assets/reference_bag --topics /camera/image_raw --rate 0.5 --delay 3)
+start_bg "$PLAY_LOG" ros2 bag play assets/reference_bag --topics /camera/image_raw --rate 0.5 --delay 3
+PLAY_PID=$BG_PID
 bag_play_info=$(wait_for_publisher rosbag2_player 20) || fail "rosbag2_player never published /camera/image_raw"
 sleep 3
 
@@ -376,11 +391,17 @@ append_cmd_output "grep -m1 'subscription_depth' runs/verify_bag_launch.log" "$d
 } >>"$EVIDENCE"
 
 wait_pid "$PLAY_PID" 30 || fail "bag play did not finish"
+play_rc=$LAST_WAIT_RC
+append_rc "bag play" "$play_rc"
+[[ "$play_rc" == "0" ]] || fail "bag play exited with $play_rc"
 PLAY_PID=""
 sleep 2
 
 STEP="stop record"
 stop_bg "$RECORD_PID" 30 "bag record" 0 || fail "bag record did not stop after SIGINT; refusing SIGKILL"
+record_rc=$LAST_WAIT_RC
+append_rc "bag record" "$record_rc"
+[[ "$record_rc" == "0" ]] || fail "bag record exited with $record_rc"
 RECORD_PID=""
 for ((i = 0; i < 100; i++)); do
   [[ -f "$REPLAY_BAG/metadata.yaml" ]] && break
@@ -389,6 +410,9 @@ done
 [[ -f "$REPLAY_BAG/metadata.yaml" ]] || fail "bag record did not finalize metadata.yaml"
 
 stop_bg "$BAG_PID" 20 "bag launch" 1 || fail "bag launch did not stop"
+bag_launch_rc=$LAST_WAIT_RC
+append_rc "bag launch" "$bag_launch_rc"
+[[ "$bag_launch_rc" == "0" ]] || fail "bag launch exited with $bag_launch_rc"
 BAG_PID=""
 wait_nodes_empty 15 || fail "nodes remain after bag mode"
 
@@ -415,11 +439,13 @@ STEP="evidence table"
   echo
 } >>"$EVIDENCE"
 append_cmd_output "$COMPARE_CMD" "$compare_out"
+append_rc "compare_replay.py" "$compare_rc"
 {
   echo "## 5. 三帧证据"
   echo
 } >>"$EVIDENCE"
 append_cmd_output "$EXPORT_CMD" "$export_out"
+append_rc "export_frames.py" "$export_rc"
 {
   echo "| frame | stamp_ns | detections | PNG |"
   echo "| --- | --- | --- | --- |"
