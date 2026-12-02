@@ -177,6 +177,7 @@ fi
   echo
 } >>"$EVIDENCE"
 append_cmd_output "git rev-parse HEAD" "$(git rev-parse HEAD)"
+append_cmd_output "git describe --always --dirty" "$(git describe --always --dirty)"
 append_cmd_output "printenv ROS_DISTRO" "$(printenv ROS_DISTRO)"
 append_cmd_output "printenv ROS_DOMAIN_ID" "$(printenv ROS_DOMAIN_ID)"
 {

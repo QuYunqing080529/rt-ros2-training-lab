@@ -136,6 +136,7 @@ fi
   echo
 } >>"$EVIDENCE"
 append_cmd_output "git rev-parse HEAD" "$(git rev-parse HEAD)"
+append_cmd_output "git describe --always --dirty" "$(git describe --always --dirty)"
 append_cmd_output "printenv ROS_DOMAIN_ID" "$(printenv ROS_DOMAIN_ID)"
 append_cmd_output "cat ros2_ws/install/share/ball_vision/config/debug.yaml" \
   "$(cat "$ROOT/ros2_ws/install/share/ball_vision/config/debug.yaml")"
@@ -183,17 +184,15 @@ STEP="metrics"
   echo "## 5. 指标表"
   echo
 } >>"$EVIDENCE"
-metrics_cmd="python3 ros2_ws/scripts/summarize_task04.py runs/task04_a_fifo/summary.csv runs/task04_a_latest/summary.csv runs/task04_b_latest/summary.csv --out submission/task04-metrics.csv"
-metrics_rc=0
-metrics_out=$(python3 ros2_ws/scripts/summarize_task04.py \
-  "$ROOT/runs/task04_a_fifo/summary.csv" \
-  "$ROOT/runs/task04_a_latest/summary.csv" \
-  "$ROOT/runs/task04_b_latest/summary.csv" \
-  --out "$ROOT/submission/task04-metrics.csv" 2>&1) || metrics_rc=$?
-append_cmd_output "$metrics_cmd" "$metrics_out"
-append_rc "summarize_task04.py" "$metrics_rc"
-[[ "$metrics_rc" == "0" ]] || fail "metrics aggregation failed"
-append_cmd_output "cat submission/task04-metrics.csv" "$(cat "$SUBMISSION/task04-metrics.csv")"
+# 指标表由 repeat_task04.sh 取第二轮每组 P95 的中位那次生成；本节只读取并核对，不再用单次运行覆盖。
+metrics_file="$SUBMISSION/task04-metrics.csv"
+[[ -f "$metrics_file" ]] || fail "submission/task04-metrics.csv missing; run ros2_ws/scripts/repeat_task04.sh first"
+append_cmd_output "cat submission/task04-metrics.csv" "$(cat "$metrics_file")"
+{
+  echo '指标表由 `ros2_ws/scripts/repeat_task04.sh` 取第二轮每组 P95 的中位那次生成；'
+  echo '本节只读取并展示它，不用单次运行覆盖。单次运行的原始输出见第 2–4 节。'
+  echo
+} >>"$EVIDENCE"
 
 STEP="task 4 assertions"
 assert_out=$(python3 - <<'PY'

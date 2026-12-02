@@ -152,6 +152,7 @@ fi
   echo
 } >>"$EVIDENCE"
 append_cmd_output "git rev-parse HEAD" "$(git rev-parse HEAD)"
+append_cmd_output "git describe --always --dirty" "$(git describe --always --dirty)"
 append_cmd_output "printenv ROS_DISTRO" "$(printenv ROS_DISTRO)"
 append_cmd_output "printenv ROS_DOMAIN_ID" "$(printenv ROS_DOMAIN_ID)"
 {
@@ -369,6 +370,59 @@ grep -Fq "partial" <<<"$d_out" || fail "cancel review message did not mention pa
 cancel_frames=$(sed -nE 's/.*frames=([0-9]+).*/\1/p' <<<"$d_out" | tail -1)
 [[ -n "$cancel_frames" ]] || fail "cancel review did not report frames_processed"
 [[ "$cancel_frames" -lt 90 ]] || fail "cancel review processed all 90 frames"
+
+STEP="snapshot with subscription disabled"
+{
+  echo "## 6. 场景 E：snapshot_input 未开启时的失败应答"
+  echo
+} >>"$EVIDENCE"
+stop_bg "$LAUNCH_PID" 20 launch || fail "main launch did not stop before disabled probe"
+LAUNCH_PID=""
+wait_nodes_empty 15 || fail "nodes remain before disabled-subscription probe"
+DISABLED_LOG="$RUNS/task03_disabled_launch.log"
+DISABLED_CMD="ros2 launch ball_vision ball_pipeline.launch.py video:=$ROOT/assets/clip_a.mp4 paused:=true snapshot_input:=false snapshot_dir:=$SNAP_DIR"
+start_bg "$DISABLED_LOG" ros2 launch ball_vision ball_pipeline.launch.py \
+  video:="$ROOT/assets/clip_a.mp4" paused:=true snapshot_input:=false snapshot_dir:="$SNAP_DIR"
+DISABLED_PID=$BG_PID
+wait_for_log "$DISABLED_LOG" "STATS" 30 || fail "disabled-subscription launch did not start"
+wait_for_node /preview 15 || fail "preview node did not appear for disabled probe"
+e_rc=0
+e_out=$(python3 - <<'PY'
+import sys
+import rclpy
+from rclpy.node import Node
+from std_srvs.srv import Trigger
+
+rclpy.init()
+node = Node("snapshot_disabled_probe")
+client = node.create_client(Trigger, "/preview/save_snapshot")
+ok = False
+try:
+    if not client.wait_for_service(timeout_sec=10):
+        print("service unavailable")
+        sys.exit(2)
+    future = client.call_async(Trigger.Request())
+    rclpy.spin_until_future_complete(node, future, timeout_sec=10)
+    response = future.result()
+    if response is None:
+        print("no service response")
+        sys.exit(2)
+    print(f"success={response.success}")
+    print(f"message={response.message}")
+    ok = (not response.success) and ("snapshot_input is disabled" in response.message)
+finally:
+    node.destroy_node()
+    rclpy.try_shutdown()
+sys.exit(0 if ok else 1)
+PY
+) || e_rc=$?
+append_cmd_output "python3 (snapshot disabled probe)" "$e_out"
+append_rc "snapshot disabled probe" "$e_rc"
+grep -Fq "success=False" <<<"$e_out" || fail "scenario E response was not success=False"
+grep -Fq "snapshot_input is disabled" <<<"$e_out" || fail "scenario E message did not mention disabled subscription"
+[[ "$e_rc" == "0" ]] || fail "scenario E exited with $e_rc"
+stop_bg "$DISABLED_PID" 20 disabled || fail "disabled-subscription launch did not stop"
+wait_nodes_empty 15 || fail "nodes remain after disabled probe"
 
 STEP="cleanup"
 stop_bg "$LAUNCH_PID" 20 launch || fail "launch did not stop"
