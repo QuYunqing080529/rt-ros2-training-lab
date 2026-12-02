@@ -1,4 +1,4 @@
-frame,stamp_ns,path
-80,1700000002666666666,submission/task01-frames/frame_080.png
-94,1700000003133333333,submission/task01-frames/frame_094.png
-104,1700000003466666666,submission/task01-frames/frame_104.png
+frame,stamp_ns,path,frame_id
+80,1700000002666666666,submission/task01-frames/frame_080.png,camera_optical_frame
+94,1700000003133333333,submission/task01-frames/frame_094.png,camera_optical_frame
+104,1700000003466666666,submission/task01-frames/frame_104.png,camera_optical_frame

@@ -9,8 +9,32 @@ git rev-parse HEAD
 ```
 
 ```text
-14c51ef20e810687db36f7014a541716e06f0b3f
+3c9d49034aaa1ab85616e12eea07c0dad3808556
 ```
+
+```bash
+git diff --stat HEAD -- ':!submission'
+```
+
+```text
+
+```
+
+code_worktree_clean=yes（依据上面的 `git diff --stat HEAD -- ':!submission'` 是否为空）
+
+```bash
+git status --short
+```
+
+```text
+ M submission/task01-evidence.md
+ M submission/task01-frames/frames.csv
+?? submission/task01-frames/frame_080_marked.png
+?? submission/task01-frames/frame_094_marked.png
+?? submission/task01-frames/frame_104_marked.png
+```
+
+说明：本文件生成时会被改写，因此 `git status --short` 会显示它自身被修改；判断代码工作区是否干净请看上面 `git diff --stat HEAD -- ':!submission'` 是否为空。
 
 ```bash
 printenv ROS_DISTRO
@@ -64,7 +88,7 @@ Node namespace: /
 Topic type: sensor_msgs/msg/Image
 Topic type hash: RIHS01_d31d41a9a4c4bc8eae9be757b0beed306564f7526c88ea6a4588fb9582527d47
 Endpoint type: PUBLISHER
-GID: 01.0f.f4.d1.bc.3d.a4.52.00.00.00.00.00.00.13.03
+GID: 01.0f.f4.d1.52.4f.c9.5b.00.00.00.00.00.00.13.03
 QoS profile:
   Reliability: BEST_EFFORT
   History (Depth): UNKNOWN
@@ -81,7 +105,7 @@ Node namespace: /
 Topic type: sensor_msgs/msg/Image
 Topic type hash: RIHS01_d31d41a9a4c4bc8eae9be757b0beed306564f7526c88ea6a4588fb9582527d47
 Endpoint type: SUBSCRIPTION
-GID: 01.0f.f4.d1.bd.3d.dd.7c.00.00.00.00.00.00.15.04
+GID: 01.0f.f4.d1.53.4f.41.ea.00.00.00.00.00.00.15.04
 QoS profile:
   Reliability: BEST_EFFORT
   History (Depth): UNKNOWN
@@ -149,7 +173,7 @@ Node namespace: /
 Topic type: sensor_msgs/msg/Image
 Topic type hash: RIHS01_d31d41a9a4c4bc8eae9be757b0beed306564f7526c88ea6a4588fb9582527d47
 Endpoint type: SUBSCRIPTION
-GID: 01.0f.f4.d1.5c.3e.39.35.00.00.00.00.00.00.15.04
+GID: 01.0f.f4.d1.fa.4f.db.3c.00.00.00.00.00.00.15.04
 QoS profile:
   Reliability: BEST_EFFORT
   History (Depth): UNKNOWN
@@ -193,7 +217,7 @@ Node namespace: /
 Topic type: sensor_msgs/msg/Image
 Topic type hash: RIHS01_d31d41a9a4c4bc8eae9be757b0beed306564f7526c88ea6a4588fb9582527d47
 Endpoint type: PUBLISHER
-GID: 01.0f.f4.d1.db.3e.77.6c.00.00.00.00.00.00.14.03
+GID: 01.0f.f4.d1.96.50.33.31.00.00.00.00.00.00.14.03
 QoS profile:
   Reliability: RELIABLE
   History (Depth): UNKNOWN
@@ -210,7 +234,7 @@ Node namespace: /
 Topic type: sensor_msgs/msg/Image
 Topic type hash: RIHS01_d31d41a9a4c4bc8eae9be757b0beed306564f7526c88ea6a4588fb9582527d47
 Endpoint type: SUBSCRIPTION
-GID: 01.0f.f4.d1.5c.3e.39.35.00.00.00.00.00.00.15.04
+GID: 01.0f.f4.d1.fa.4f.db.3c.00.00.00.00.00.00.15.04
 QoS profile:
   Reliability: BEST_EFFORT
   History (Depth): UNKNOWN
@@ -238,6 +262,19 @@ ros2 topic info -v /camera/image_raw | grep -c 'Endpoint type: PUBLISHER'
 1
 ```
 
+```bash
+grep -m1 'subscription_depth' runs/verify_bag_launch.log
+```
+
+```text
+[detector-1] [INFO] [1796223023.301000882] [detector]: subscription_depth=10 pending_policy=inline
+```
+
+说明：
+
+- 播放期间的 `/rosbag2_recorder` 只订阅 `/ball/detection`，不发布原图；`/camera/image_raw` 的唯一发布者是 `/rosbag2_player`。
+- `ros2 topic info -v` 中的 `History (Depth): UNKNOWN` 是 CLI 显示限制，真实订阅深度见检测节点启动日志的 `subscription_depth=10`。
+
 ## 4. 时间戳配对
 
 ```bash
@@ -255,7 +292,7 @@ Maximum paired box coordinate/size difference: 0 px
 ## 5. 三帧证据
 
 ```bash
-python3 ros2_ws/scripts/export_frames.py assets/reference_bag --frames 80,94,104 --out submission/task01-frames --detections runs/verify_replay_results
+python3 ros2_ws/scripts/export_frames.py assets/reference_bag --frames 80,94,104 --out submission/task01-frames --detections runs/verify_replay_results --draw
 ```
 
 ```text
@@ -265,6 +302,9 @@ python3 ros2_ws/scripts/export_frames.py assets/reference_bag --frames 80,94,104
 frame=80 stamp_ns=1700000002666666666 detections=1 boxes=[(108.0, 82.0, 60.0, 60.0)]
 frame=94 stamp_ns=1700000003133333333 detections=0 boxes=[]
 frame=104 stamp_ns=1700000003466666666 detections=1 boxes=[(47.0, 111.0, 70.0, 70.0)]
+[MARKED] frame=80 -> submission/task01-frames/frame_080_marked.png
+[MARKED] frame=94 -> submission/task01-frames/frame_094_marked.png
+[MARKED] frame=104 -> submission/task01-frames/frame_104_marked.png
 [MANIFEST] submission/task01-frames/frames.csv
 [STATS] /camera/image_raw messages=116, /ball/detection messages=116
 Exported 3/3 frames to submission/task01-frames
