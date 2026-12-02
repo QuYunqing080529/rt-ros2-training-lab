@@ -31,8 +31,8 @@ class Detector(Node):
         defaults = {p.name: p.value for p in self.get_parameters([
             "hsv_low", "hsv_high", "minimum_fill", "minimum_radius", "maximum_radius_fraction",
         ])}
-        if self.policy not in ("inline", "fifo") or depth < 1:
-            raise ValueError("Expected a positive subscription depth and inline or fifo.")
+        if self.policy not in ("inline", "fifo", "latest") or depth < 1:
+            raise ValueError("Expected a positive subscription depth and inline, fifo, or latest.")
         self.get_logger().info(f"Effective minimum_fill={defaults['minimum_fill']}")
         self.thresholds = defaults
         self.add_on_set_parameters_callback(self.validate)
@@ -43,12 +43,14 @@ class Detector(Node):
         self.debug = self.create_publisher(Image, "/ball/debug_image", image_qos(1))
         self.stop = Event()
         self.worker = None
+        capacity = 1 if self.policy == "latest" else 10
         if self.policy != "inline":
-            self.pending = Queue(maxsize=10)
+            self.pending = Queue(maxsize=capacity)
             self.worker = Thread(target=self.drain, name="detection-worker", daemon=True)
             self.worker.start()
         self.create_subscription(Image, "/camera/image_raw", self.receive, image_qos(depth))
         self.get_logger().info(f"subscription_depth={depth} pending_policy={self.policy}")
+        self.get_logger().info(f"pending_queue_capacity={capacity if self.policy != 'inline' else 0}")
 
     def validate(self, parameters):
         proposed = self.thresholds | {p.name: p.value for p in parameters if p.name in self.thresholds}

@@ -199,15 +199,25 @@ ros2 run ball_vision review_client "$PWD/assets/reference_bag" --start-frame 15 
 
 ## 任务四　验证预览实时性与复盘完整性
 
-运行基线前停止其他视觉链路。基线为图像订阅深度 1、Best Effort，节点内部按到达顺序保留最多 10 个待处理帧。输入为 30 FPS，实际处理不足 50 ms 时补足到 50 ms。
+运行基线前停止其他视觉链路。基线为图像订阅深度 1、Best Effort，节点内部按顺序保留最多 10 个待处理帧；latest 只保留 1 个待处理帧。输入为 30 FPS，实际处理不足 50 ms 时补足到 50 ms。三组运行使用同一份检测阈值和同样的 `simulated_delay_ms=50`、`subscription_depth=1`、`valid_age_ms=100`，只改变策略与输入片段：
 
 ```bash
-python3 ros2_ws/scripts/benchmark.py assets/clip_a.mp4 runs/task04_a_fifo --policy fifo --valid-age-ms 100
+python3 ros2_ws/scripts/benchmark.py assets/clip_a.mp4 runs/task04_a_fifo   --policy fifo   --valid-age-ms 100
+python3 ros2_ws/scripts/benchmark.py assets/clip_a.mp4 runs/task04_a_latest --policy latest --valid-age-ms 100
+python3 ros2_ws/scripts/benchmark.py assets/clip_b.mp4 runs/task04_b_latest --policy latest --valid-age-ms 100
 ```
 
-工具等待录包发现原图和检测两个话题后才启动供图。每次运行用一个新目录。选用最新待处理帧方案时，补齐节点内部策略，并用同一工具的 `--policy latest` 测量。两组的输入、负载、QoS 和有效期限一致。片段 B 复验沿用在 A 上选定的设置，按题面保留失败结果。
-
 `summary.csv` 汇总源端发布、处理、跳过、有效结果、年龄 P95、原图入包和缺录数量。`missing_raw.csv` 列出具体缺录源帧；`launch.log` 留有实际队列设置与预览状态。帧龄 P95 仅按预览收到的结果计算。暂停恢复用循环播放的链路单独观察，暂停两个实时时钟秒，并核对 `STALE`、`STREAM_LOST` 和新结果恢复。
+
+结论：预览实时性的取舍发生在检测节点的内部待处理队列——fifo 保留历史但年龄超期，latest 丢旧保新但牺牲完整性；原图复盘完整性取决于录包是否直接订阅源话题及其 QoS，与检测节点内部队列无关。
+
+## 任务四证据索引
+
+| 验收条件 | 证据位置 | 复跑命令 |
+| --- | --- | --- |
+| A 片段 fifo/latest 对照，fifo 基线年龄 P95 超期、latest 无超期 | `submission/task04-evidence.md` 第 2-4 节 | `bash ros2_ws/scripts/verify_task4.sh` |
+| `task04-metrics.csv` 三行 14 列，预览/复盘判定由脚本生成 | `submission/task04-evidence.md` 第 5 节 | `bash ros2_ws/scripts/verify_task4.sh` |
+| 暂停 2 秒后的 `STALE → STREAM_LOST → DETECTED/NO_DETECTION` | `submission/task04-evidence.md` 第 6 节 | `bash ros2_ws/scripts/verify_task4.sh` |
 
 ## 素材与提交
 
