@@ -146,27 +146,42 @@ run_benchmark() {
   local out="$RUNS/task04_${label}.out"
   local summary="$ROOT/$directory/summary.csv"
   local command="python3 ros2_ws/scripts/benchmark.py $video $directory --policy $policy --valid-age-ms 100"
-  local rc=0 attempt missing
+  local rc=0 attempt missing first_missing="" passed=""
+  local attempt_dir
   for attempt in 1 2; do
-    [[ -d "$ROOT/$directory" ]] && rm -rf "$ROOT/$directory"
+    # 每轮写独立目录：首轮 attempt-1、重跑 attempt-2，各自的 summary.csv /
+    # missing_raw.csv / launch.log / 录包都保留，便于事后定位丢帧。
+    attempt_dir="$RUNS/task04_${label}_attempt-${attempt}"
+    rm -rf "$attempt_dir"
     set +e
-    python3 ros2_ws/scripts/benchmark.py "$video" "$directory" --policy "$policy" --valid-age-ms 100 >"$out" 2>&1
+    python3 ros2_ws/scripts/benchmark.py "$video" "$attempt_dir" --policy "$policy" --valid-age-ms 100 >"$out" 2>&1
     rc=$?
     set -e
     [[ "$rc" == "0" ]] || break
-    missing=$(python3 -c "import csv,sys; print(next(csv.DictReader(open(sys.argv[1])))['raw_missing'])" "$summary" 2>/dev/null || echo "?")
-    [[ "$missing" == "0" ]] && break
-    {
-      echo "第 ${attempt} 次运行出现原图缺录 ${missing} 帧（本机录包 I/O 抖动），脚本自动重跑一次；"
-      echo "判据不变：缺录必须为 0。"
-      echo
-    } >>"$EVIDENCE"
+    missing=$(python3 -c "import csv,sys; print(next(csv.DictReader(open(sys.argv[1])))['raw_missing'])" \
+      "$attempt_dir/summary.csv" 2>/dev/null || echo "?")
+    if [[ "$missing" == "0" ]]; then
+      passed=$attempt
+      rm -rf "$ROOT/$directory"
+      cp -r "$attempt_dir" "$ROOT/$directory"
+      if [[ "$attempt" == "1" ]]; then
+        echo "首轮即通过：原图缺录 0 帧。" >>"$EVIDENCE"
+      else
+        echo "首轮缺录 ${first_missing} 帧，复测缺录 0 帧，复测通过。" >>"$EVIDENCE"
+      fi
+      echo >>"$EVIDENCE"
+      break
+    fi
+    [[ "$attempt" == "1" ]] && first_missing=$missing
+    echo "第 ${attempt} 轮观察到原图缺录 ${missing} 帧（原因未确认，保留该轮目录），脚本重跑一次；两轮都缺录则判失败。" >>"$EVIDENCE"
   done
+  [[ -n "$passed" ]] || fail "$label 重跑后仍有原图缺录"
   append_cmd_output "$command" "$(cat "$out")"
   append_rc "$label" "$rc"
   [[ "$rc" == "0" ]] || fail "$label benchmark exited with $rc"
   [[ -f "$summary" ]] || fail "$label summary.csv missing"
   append_cmd_output "cat $directory/summary.csv" "$(cat "$summary")"
+  append_cmd_output "保留的各轮目录" "$(ls -d "$RUNS/task04_${label}_attempt-"* 2>/dev/null || echo none)"
 }
 
 STEP="benchmark A fifo"
