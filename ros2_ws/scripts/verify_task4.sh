@@ -151,7 +151,7 @@ run_benchmark() {
   for attempt in 1 2; do
     # 每轮写独立目录：首轮 attempt-1、重跑 attempt-2，各自的 summary.csv /
     # missing_raw.csv / launch.log / 录包都保留，便于事后定位丢帧。
-    attempt_dir="$RUNS/task04_${label}_attempt-${attempt}"
+    attempt_dir="$RUNS/${label}_attempt-${attempt}"
     rm -rf "$attempt_dir"
     set +e
     python3 ros2_ws/scripts/benchmark.py "$video" "$attempt_dir" --policy "$policy" --valid-age-ms 100 >"$out" 2>&1
