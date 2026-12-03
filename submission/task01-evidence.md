@@ -9,7 +9,7 @@ git rev-parse HEAD
 ```
 
 ```text
-0213ae9181920f9a914dea429f519c26ae09c167
+f61cf832f414695f15a4b1caf061f2fe27e07720
 ```
 
 ```bash
@@ -17,7 +17,7 @@ git describe --always --tags
 ```
 
 ```text
-0213ae9
+f61cf83
 ```
 
 ```bash
@@ -92,7 +92,7 @@ Node namespace: /
 Topic type: sensor_msgs/msg/Image
 Topic type hash: RIHS01_d31d41a9a4c4bc8eae9be757b0beed306564f7526c88ea6a4588fb9582527d47
 Endpoint type: PUBLISHER
-GID: 01.0f.f4.d1.98.e7.42.e4.00.00.00.00.00.00.13.03
+GID: 01.0f.f4.d1.20.f3.22.c0.00.00.00.00.00.00.13.03
 QoS profile:
   Reliability: BEST_EFFORT
   History (Depth): UNKNOWN
@@ -109,7 +109,7 @@ Node namespace: /
 Topic type: sensor_msgs/msg/Image
 Topic type hash: RIHS01_d31d41a9a4c4bc8eae9be757b0beed306564f7526c88ea6a4588fb9582527d47
 Endpoint type: SUBSCRIPTION
-GID: 01.0f.f4.d1.99.e7.81.bc.00.00.00.00.00.00.15.04
+GID: 01.0f.f4.d1.21.f3.32.e0.00.00.00.00.00.00.15.04
 QoS profile:
   Reliability: BEST_EFFORT
   History (Depth): UNKNOWN
@@ -179,7 +179,7 @@ Node namespace: /
 Topic type: sensor_msgs/msg/Image
 Topic type hash: RIHS01_d31d41a9a4c4bc8eae9be757b0beed306564f7526c88ea6a4588fb9582527d47
 Endpoint type: SUBSCRIPTION
-GID: 01.0f.f4.d1.42.e8.31.cf.00.00.00.00.00.00.15.04
+GID: 01.0f.f4.d1.cb.f3.80.46.00.00.00.00.00.00.15.04
 QoS profile:
   Reliability: BEST_EFFORT
   History (Depth): UNKNOWN
@@ -223,7 +223,7 @@ Node namespace: /
 Topic type: sensor_msgs/msg/Image
 Topic type hash: RIHS01_d31d41a9a4c4bc8eae9be757b0beed306564f7526c88ea6a4588fb9582527d47
 Endpoint type: PUBLISHER
-GID: 01.0f.f4.d1.bf.e8.8c.cb.00.00.00.00.00.00.14.03
+GID: 01.0f.f4.d1.56.f4.9b.09.00.00.00.00.00.00.14.03
 QoS profile:
   Reliability: RELIABLE
   History (Depth): UNKNOWN
@@ -240,7 +240,7 @@ Node namespace: /
 Topic type: sensor_msgs/msg/Image
 Topic type hash: RIHS01_d31d41a9a4c4bc8eae9be757b0beed306564f7526c88ea6a4588fb9582527d47
 Endpoint type: SUBSCRIPTION
-GID: 01.0f.f4.d1.42.e8.31.cf.00.00.00.00.00.00.15.04
+GID: 01.0f.f4.d1.cb.f3.80.46.00.00.00.00.00.00.15.04
 QoS profile:
   Reliability: BEST_EFFORT
   History (Depth): UNKNOWN
@@ -273,7 +273,7 @@ grep -m1 'subscription_depth' runs/verify_bag_launch.log
 ```
 
 ```text
-[detector-1] [INFO] [1796284872.616276929] [detector]: subscription_depth=10 pending_policy=inline
+[detector-1] [INFO] [1796285041.190681785] [detector]: subscription_depth=10 pending_policy=inline
 ```
 
 说明：

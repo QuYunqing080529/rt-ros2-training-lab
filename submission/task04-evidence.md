@@ -9,7 +9,7 @@ git rev-parse HEAD
 ```
 
 ```text
-0213ae9181920f9a914dea429f519c26ae09c167
+f61cf832f414695f15a4b1caf061f2fe27e07720
 ```
 
 ```bash
@@ -17,7 +17,7 @@ git describe --always --tags
 ```
 
 ```text
-0213ae9
+f61cf83
 ```
 
 ```bash
@@ -53,7 +53,7 @@ python3 ros2_ws/scripts/benchmark.py assets/clip_a.mp4 runs/task04_a_fifo --poli
 
 ```text
 settling 2s after subscriptions
-{'video': 'clip_a.mp4', 'policy': 'fifo', 'published': 116, 'processed': 86, 'skipped': 30, 'received': 86, 'valid_age_ms': 100.0, 'valid_results': 3, 'over_valid_age': 83, 'age_p95_ms': 482.31, 'app_wait_p95_ms': 429.61, 'raw_recorded': 116, 'raw_missing': 0}
+{'video': 'clip_a.mp4', 'policy': 'fifo', 'published': 116, 'processed': 86, 'skipped': 30, 'received': 86, 'valid_age_ms': 100.0, 'valid_results': 3, 'over_valid_age': 83, 'age_p95_ms': 466.35, 'app_wait_p95_ms': 414.52, 'raw_recorded': 116, 'raw_missing': 0}
 ```
 
 `task04_a_fifo` rc=0
@@ -64,7 +64,7 @@ cat runs/task04_a_fifo/summary.csv
 
 ```text
 video,policy,published,processed,skipped,received,valid_age_ms,valid_results,over_valid_age,age_p95_ms,app_wait_p95_ms,raw_recorded,raw_missing
-clip_a.mp4,fifo,116,86,30,86,100.0,3,83,482.31,429.61,116,0
+clip_a.mp4,fifo,116,86,30,86,100.0,3,83,466.35,414.52,116,0
 ```
 
 ```bash
@@ -72,7 +72,7 @@ clip_a.mp4,fifo,116,86,30,86,100.0,3,83,482.31,429.61,116,0
 ```
 
 ```text
-/home/QYQ/rt_vision/rt-ros2-training-lab/runs/task04_task04_a_fifo_attempt-1
+none
 ```
 
 ## 3. A 片段 latest
@@ -85,7 +85,7 @@ python3 ros2_ws/scripts/benchmark.py assets/clip_a.mp4 runs/task04_a_latest --po
 
 ```text
 settling 2s after subscriptions
-{'video': 'clip_a.mp4', 'policy': 'latest', 'published': 116, 'processed': 77, 'skipped': 39, 'received': 77, 'valid_age_ms': 100.0, 'valid_results': 77, 'over_valid_age': 0, 'age_p95_ms': 84.78, 'app_wait_p95_ms': 32.66, 'raw_recorded': 116, 'raw_missing': 0}
+{'video': 'clip_a.mp4', 'policy': 'latest', 'published': 116, 'processed': 77, 'skipped': 39, 'received': 77, 'valid_age_ms': 100.0, 'valid_results': 77, 'over_valid_age': 0, 'age_p95_ms': 85.04, 'app_wait_p95_ms': 32.77, 'raw_recorded': 116, 'raw_missing': 0}
 ```
 
 `task04_a_latest` rc=0
@@ -96,7 +96,7 @@ cat runs/task04_a_latest/summary.csv
 
 ```text
 video,policy,published,processed,skipped,received,valid_age_ms,valid_results,over_valid_age,age_p95_ms,app_wait_p95_ms,raw_recorded,raw_missing
-clip_a.mp4,latest,116,77,39,77,100.0,77,0,84.78,32.66,116,0
+clip_a.mp4,latest,116,77,39,77,100.0,77,0,85.04,32.77,116,0
 ```
 
 ```bash
@@ -104,7 +104,7 @@ clip_a.mp4,latest,116,77,39,77,100.0,77,0,84.78,32.66,116,0
 ```
 
 ```text
-/home/QYQ/rt_vision/rt-ros2-training-lab/runs/task04_task04_a_latest_attempt-1
+none
 ```
 
 ## 4. B 片段 latest
@@ -117,7 +117,7 @@ python3 ros2_ws/scripts/benchmark.py assets/clip_b.mp4 runs/task04_b_latest --po
 
 ```text
 settling 2s after subscriptions
-{'video': 'clip_b.mp4', 'policy': 'latest', 'published': 101, 'processed': 67, 'skipped': 34, 'received': 67, 'valid_age_ms': 100.0, 'valid_results': 67, 'over_valid_age': 0, 'age_p95_ms': 86.57, 'app_wait_p95_ms': 32.3, 'raw_recorded': 101, 'raw_missing': 0}
+{'video': 'clip_b.mp4', 'policy': 'latest', 'published': 101, 'processed': 67, 'skipped': 34, 'received': 67, 'valid_age_ms': 100.0, 'valid_results': 66, 'over_valid_age': 1, 'age_p95_ms': 85.29, 'app_wait_p95_ms': 32.64, 'raw_recorded': 101, 'raw_missing': 0}
 ```
 
 `task04_b_latest` rc=0
@@ -128,7 +128,7 @@ cat runs/task04_b_latest/summary.csv
 
 ```text
 video,policy,published,processed,skipped,received,valid_age_ms,valid_results,over_valid_age,age_p95_ms,app_wait_p95_ms,raw_recorded,raw_missing
-clip_b.mp4,latest,101,67,34,67,100.0,67,0,86.57,32.3,101,0
+clip_b.mp4,latest,101,67,34,67,100.0,66,1,85.29,32.64,101,0
 ```
 
 ```bash
@@ -136,7 +136,7 @@ clip_b.mp4,latest,101,67,34,67,100.0,67,0,86.57,32.3,101,0
 ```
 
 ```text
-/home/QYQ/rt_vision/rt-ros2-training-lab/runs/task04_task04_b_latest_attempt-1
+none
 ```
 
 ## 5. 指标表
@@ -160,11 +160,11 @@ python3 (task 4 assertions)
 ```
 
 ```text
-A_fifo: published=116 raw_missing=0 age_p95_ms=482.31 over_valid_age=83 valid_results=3 received=86
-A_latest: published=116 raw_missing=0 age_p95_ms=84.78 over_valid_age=0 valid_results=77 received=77
-B_latest: published=101 raw_missing=0 age_p95_ms=86.57 over_valid_age=0 valid_results=67 received=67
-A_latest: valid_ratio=1.000 (>= 0.95) age_p95_ms=84.78
-B_latest: valid_ratio=1.000 (>= 0.95) age_p95_ms=86.57
+A_fifo: published=116 raw_missing=0 age_p95_ms=466.35 over_valid_age=83 valid_results=3 received=86
+A_latest: published=116 raw_missing=0 age_p95_ms=85.04 over_valid_age=0 valid_results=77 received=77
+B_latest: published=101 raw_missing=0 age_p95_ms=85.29 over_valid_age=1 valid_results=66 received=67
+A_latest: valid_ratio=1.000 (>= 0.95) age_p95_ms=85.04
+B_latest: valid_ratio=0.985 (>= 0.95) age_p95_ms=85.29
 metrics: {'片段': 'A', '策略': 'fifo', '订阅深度': '1', '结果有效期_ms': '100', '源端发布帧数': '116', '处理帧数': '86', '跳过帧数': '30', '预览收到结果数': '86', '有效结果数': '2', '结果年龄P95_ms': '482.61', '原图入包帧数': '116', '原图缺录帧数': '0', '是否满足预览要求': '否（over_valid_age=84, valid_results=2/86）', '是否满足复盘要求': '是'}
 metrics: {'片段': 'A', '策略': 'latest', '订阅深度': '1', '结果有效期_ms': '100', '源端发布帧数': '116', '处理帧数': '77', '跳过帧数': '39', '预览收到结果数': '77', '有效结果数': '77', '结果年龄P95_ms': '84.38', '原图入包帧数': '116', '原图缺录帧数': '0', '是否满足预览要求': '是', '是否满足复盘要求': '是'}
 metrics: {'片段': 'B', '策略': 'latest', '订阅深度': '1', '结果有效期_ms': '100', '源端发布帧数': '101', '处理帧数': '67', '跳过帧数': '34', '预览收到结果数': '67', '有效结果数': '67', '结果年龄P95_ms': '84.51', '原图入包帧数': '101', '原图缺录帧数': '0', '是否满足预览要求': '是', '是否满足复盘要求': '是'}
@@ -196,10 +196,14 @@ STATE lines after pause
 ```
 
 ```text
-STATE STALE
-STATE STREAM_LOST
+STATE DETECTED
 STATE NO_DETECTION
 STATE DETECTED
+STATE NO_DETECTION
+STATE DETECTED
+STATE NO_DETECTION
+STATE STALE
+STATE STREAM_LOST
 STATE NO_DETECTION
 ```
 
@@ -208,7 +212,7 @@ python3 (pause state assertions)
 ```
 
 ```text
-states=STALE -> STREAM_LOST -> NO_DETECTION -> DETECTED -> NO_DETECTION
+states=DETECTED -> NO_DETECTION -> DETECTED -> NO_DETECTION -> DETECTED -> NO_DETECTION -> STALE -> STREAM_LOST -> NO_DETECTION
 PAUSE_SEQUENCE_OK stale->stream_lost->NO_DETECTION
 ```
 
