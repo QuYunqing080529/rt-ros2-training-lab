@@ -5,7 +5,7 @@
 - WSL2 Ubuntu 24.04
 - ROS 2 Jazzy
 - 分支：`feat/ros2-basics-self`
-- 四份证据对应的代码提交：`51fae651f22fbc8a522ab18dfbc6092b599dd40f`
+- 四份证据对应的代码提交：`12eaacceebd41dda4768422e743ebc44f278a7db`
 - 干净 clone 回归完成于 `1bbf9ed`；其后的阈值口径、快照、稳定性与判据改动已在本分支重新取证，四份 `task0*-evidence.md` 均在该提交上由脚本重新生成
 - 证据之后的提交只修改 `submission/` 下的证据与说明，不含功能改动
 - 回归使用 `ROS_DOMAIN_ID=142`，与日常开发隔离
@@ -58,10 +58,10 @@ colcon build --merge-install --symlink-install
 
 | 证据文件 | 生成命令 | 记录/对应的代码提交 |
 | --- | --- | --- |
-| `task01-evidence.md` | `ros2_ws/scripts/verify_task1.sh` | `51fae65` |
-| `task02-evidence.md` | `ros2_ws/scripts/verify_task2.sh` | `51fae65` |
-| `task03-evidence.md` | `ros2_ws/scripts/verify_task3.sh` | `51fae65` |
-| `task04-evidence.md` | `ros2_ws/scripts/verify_task4.sh` | `51fae65` |
-| `task04-stability.md` | `ros2_ws/scripts/repeat_task04.sh`（第二轮）+ 第一轮原始日志 `task04-round1.log` | `51fae65` |
+| `task01-evidence.md` | `ros2_ws/scripts/verify_task1.sh` | `12eaacc` |
+| `task02-evidence.md` | `ros2_ws/scripts/verify_task2.sh` | `12eaacc` |
+| `task03-evidence.md` | `ros2_ws/scripts/verify_task3.sh` | `12eaacc` |
+| `task04-evidence.md` | `ros2_ws/scripts/verify_task4.sh` | `12eaacc` |
+| `task04-stability.md` | `ros2_ws/scripts/repeat_task04.sh`（第二轮）+ 第一轮原始日志 `task04-round1.log` | `12eaacc` |
 
 每份证据第 1 节都记录了 `git rev-parse HEAD` 与 `git describe --always --tags`，可逐份核对。
