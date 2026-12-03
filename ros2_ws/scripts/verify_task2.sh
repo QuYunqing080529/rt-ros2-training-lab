@@ -215,6 +215,25 @@ append_rc "competition + explicit_default launch" "$startup_rc"
 STARTUP_PID=""
 wait_nodes_empty 15 || fail "nodes remain after startup"
 
+STEP="debug with omitted minimum_fill"
+{
+  echo "## 2b. debug + 省略 minimum_fill 启动"
+  echo
+} >>"$EVIDENCE"
+DEFAULTS_LOG="$RUNS/task02_defaults_launch.log"
+DEFAULTS_CMD="ros2 launch ball_vision ball_pipeline.launch.py profile:=debug config:=$ROOT/ros2_ws/src/ball_vision/config/debug_defaults.yaml video:=$ROOT/assets/clip_a.mp4 paused:=true"
+start_bg "$DEFAULTS_LOG" ros2 launch ball_vision ball_pipeline.launch.py \
+  profile:=debug config:="$ROOT/ros2_ws/src/ball_vision/config/debug_defaults.yaml" \
+  video:="$ROOT/assets/clip_a.mp4" paused:=true
+DEFAULTS_PID=$BG_PID
+wait_for_log "$DEFAULTS_LOG" "STATS" 30 || fail "debug + omitted minimum_fill did not start"
+defaults_effective=$(grep -m1 'effective thresholds' "$DEFAULTS_LOG")
+append_cmd_output "$DEFAULTS_CMD" "$defaults_effective"
+grep -q 'minimum_fill=0.58 (来自默认值)' "$DEFAULTS_LOG" || fail "minimum_fill did not fall back to the default value"
+stop_bg "$DEFAULTS_PID" 20 defaults || fail "defaults launch did not stop"
+DEFAULTS_PID=""
+wait_nodes_empty 15 || fail "nodes remain after the omitted-minimum_fill startup"
+
 STEP="competition + wrong_node"
 {
   echo "## 3. competition + wrong_node 失败"
