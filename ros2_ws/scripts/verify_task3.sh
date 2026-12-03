@@ -372,7 +372,8 @@ cancel_frames=$(sed -nE 's/.*frames=([0-9]+).*/\1/p' <<<"$d_out" | tail -1)
 [[ "$cancel_frames" -lt 90 ]] || fail "cancel review processed all 90 frames"
 
 {
-  echo "取消帧数随取消时机变化：本次 ${cancel_frames} 帧（历史运行观察到 22–24 帧）。"
+  echo "取消帧数随取消时机变化：本次 ${cancel_frames} 帧；不同次运行会在 20 出头浮动，"
+  echo "因此判据是“小于请求的 90 帧且 message 标 partial”，不是某个固定帧数。"
   echo
 } >>"$EVIDENCE"
 
