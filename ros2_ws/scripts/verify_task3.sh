@@ -371,6 +371,11 @@ cancel_frames=$(sed -nE 's/.*frames=([0-9]+).*/\1/p' <<<"$d_out" | tail -1)
 [[ -n "$cancel_frames" ]] || fail "cancel review did not report frames_processed"
 [[ "$cancel_frames" -lt 90 ]] || fail "cancel review processed all 90 frames"
 
+{
+  echo "取消帧数随取消时机变化：本次 ${cancel_frames} 帧（历史运行观察到 22–24 帧）。"
+  echo
+} >>"$EVIDENCE"
+
 STEP="snapshot with subscription disabled"
 {
   echo "## 6. 场景 E：snapshot_input 未开启时的失败应答"

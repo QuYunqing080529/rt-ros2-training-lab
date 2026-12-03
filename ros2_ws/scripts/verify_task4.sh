@@ -325,7 +325,14 @@ STEP="repeat evidence"
   echo '三组原图缺录每次都是 0；latest 的 P95 稳定在 83–86 ms，18 次里 17 次零超期、'
   echo '1 次出现 1 条略超 100 ms（该次 P95 仍为 85.3 ms）；fifo 基线每次超期 83–84、P95 459–483 ms。'
   echo
-  echo '指标表取最近一轮每组 P95 的中位那次（fifo 482.61 ms、A/latest 84.38 ms、B/latest 84.51 ms）。'
+  metric_line=$(python3 - <<'PY2'
+import csv
+rows = {(r["片段"], r["策略"]): r for r in csv.DictReader(open("submission/task04-metrics.csv"))}
+print(f'fifo {rows[("A","fifo")]["结果年龄P95_ms"]} ms、A/latest {rows[("A","latest")]["结果年龄P95_ms"]} ms、'
+      f'B/latest {rows[("B","latest")]["结果年龄P95_ms"]} ms')
+PY2
+)
+  echo "指标表取最近一轮每组 P95 的中位那次（${metric_line}）。"
   echo
 } >>"$EVIDENCE"
 
