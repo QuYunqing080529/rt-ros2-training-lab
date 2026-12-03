@@ -272,6 +272,11 @@ grep -q "1.0" <<<"$param_after" || fail "minimum_fill did not become 1.0"
 wait_for_source_frame 312 40 || fail "did not reach third-loop frame 80"
 stamp312=$(source_stamp 312)
 wait_for_preview_stamp "$stamp312" 10 || fail "preview did not process third-loop frame 80"
+# 第二圈的第 80 帧（196）可能正好落在改参生效的瞬间，不作为判据；
+# 再等第 4 圈的第 80 帧（428），保证它在 ros2 param get 确认 1.0 之后才被处理。
+wait_for_source_frame 428 40 || fail "did not reach fourth-loop frame 80"
+stamp428=$(source_stamp 428)
+wait_for_preview_stamp "$stamp428" 10 || fail "preview did not process fourth-loop frame 80"
 sleep 1
 stop_bg "$RUNTIME_PID" 20 runtime || fail "runtime launch did not stop"
 RUNTIME_PID=""
@@ -292,18 +297,18 @@ with open(f"{trace}/preview.csv", newline="") as source:
 print("| frame | stamp_ns | detections |")
 print("| --- | --- | --- |")
 values = {}
-for frame in (80, 196, 312):
+for frame in (80, 312, 428):
     stamp = frames[frame]
     value = detections.get(stamp)
     values[frame] = value
     print(f"| {frame} | {stamp} | {value} |")
-if values != {80: 1, 196: 0, 312: 0}:
+if values != {80: 1, 312: 0, 428: 0}:
     raise SystemExit(f"unexpected detections: {values}")
 PY
 )
 append_cmd_output "python3 - <<'PY' (parse source.csv/preview.csv)" "$runtime_table"
 {
-  echo "frame 80 是第一圈素材第 80 帧；196/312 是第二、三圈的全局播放帧号。改参发生在第一圈结束后，因此 80 为改参前，196/312 为改参后。"
+  echo "frame 80 是第一圈素材第 80 帧；312/428 是第三、四圈的全局播放帧号（每圈 116 帧）。改参在第一圈结束后进行，并用 ros2 param get 确认 1.0 生效后才继续取样，因此 80 为改参前、312/428 为改参后；第二圈的第 80 帧（196）可能正好落在改参生效瞬间，不作为判据。"
   echo
 } >>"$EVIDENCE"
 
