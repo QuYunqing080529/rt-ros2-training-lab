@@ -9,7 +9,7 @@ git rev-parse HEAD
 ```
 
 ```text
-c0740fdc7f8305d5cc5f0f682cf41ff5abdd4966
+0213ae9181920f9a914dea429f519c26ae09c167
 ```
 
 ```bash
@@ -17,7 +17,7 @@ git describe --always --tags
 ```
 
 ```text
-c0740fd
+0213ae9
 ```
 
 ```bash
@@ -25,7 +25,7 @@ printenv ROS_DOMAIN_ID
 ```
 
 ```text
-53
+54
 ```
 
 ```bash
@@ -45,13 +45,15 @@ detector:
 
 ## 2. A 片段 fifo
 
+首轮即通过：原图缺录 0 帧。
+
 ```bash
 python3 ros2_ws/scripts/benchmark.py assets/clip_a.mp4 runs/task04_a_fifo --policy fifo --valid-age-ms 100
 ```
 
 ```text
 settling 2s after subscriptions
-{'video': 'clip_a.mp4', 'policy': 'fifo', 'published': 116, 'processed': 86, 'skipped': 30, 'received': 86, 'valid_age_ms': 100.0, 'valid_results': 3, 'over_valid_age': 83, 'age_p95_ms': 462.68, 'app_wait_p95_ms': 410.28, 'raw_recorded': 116, 'raw_missing': 0}
+{'video': 'clip_a.mp4', 'policy': 'fifo', 'published': 116, 'processed': 86, 'skipped': 30, 'received': 86, 'valid_age_ms': 100.0, 'valid_results': 3, 'over_valid_age': 83, 'age_p95_ms': 482.31, 'app_wait_p95_ms': 429.61, 'raw_recorded': 116, 'raw_missing': 0}
 ```
 
 `task04_a_fifo` rc=0
@@ -62,10 +64,20 @@ cat runs/task04_a_fifo/summary.csv
 
 ```text
 video,policy,published,processed,skipped,received,valid_age_ms,valid_results,over_valid_age,age_p95_ms,app_wait_p95_ms,raw_recorded,raw_missing
-clip_a.mp4,fifo,116,86,30,86,100.0,3,83,462.68,410.28,116,0
+clip_a.mp4,fifo,116,86,30,86,100.0,3,83,482.31,429.61,116,0
+```
+
+```bash
+保留的各轮目录
+```
+
+```text
+/home/QYQ/rt_vision/rt-ros2-training-lab/runs/task04_task04_a_fifo_attempt-1
 ```
 
 ## 3. A 片段 latest
+
+首轮即通过：原图缺录 0 帧。
 
 ```bash
 python3 ros2_ws/scripts/benchmark.py assets/clip_a.mp4 runs/task04_a_latest --policy latest --valid-age-ms 100
@@ -73,7 +85,7 @@ python3 ros2_ws/scripts/benchmark.py assets/clip_a.mp4 runs/task04_a_latest --po
 
 ```text
 settling 2s after subscriptions
-{'video': 'clip_a.mp4', 'policy': 'latest', 'published': 116, 'processed': 77, 'skipped': 39, 'received': 77, 'valid_age_ms': 100.0, 'valid_results': 77, 'over_valid_age': 0, 'age_p95_ms': 84.42, 'app_wait_p95_ms': 32.58, 'raw_recorded': 116, 'raw_missing': 0}
+{'video': 'clip_a.mp4', 'policy': 'latest', 'published': 116, 'processed': 77, 'skipped': 39, 'received': 77, 'valid_age_ms': 100.0, 'valid_results': 77, 'over_valid_age': 0, 'age_p95_ms': 84.78, 'app_wait_p95_ms': 32.66, 'raw_recorded': 116, 'raw_missing': 0}
 ```
 
 `task04_a_latest` rc=0
@@ -84,10 +96,20 @@ cat runs/task04_a_latest/summary.csv
 
 ```text
 video,policy,published,processed,skipped,received,valid_age_ms,valid_results,over_valid_age,age_p95_ms,app_wait_p95_ms,raw_recorded,raw_missing
-clip_a.mp4,latest,116,77,39,77,100.0,77,0,84.42,32.58,116,0
+clip_a.mp4,latest,116,77,39,77,100.0,77,0,84.78,32.66,116,0
+```
+
+```bash
+保留的各轮目录
+```
+
+```text
+/home/QYQ/rt_vision/rt-ros2-training-lab/runs/task04_task04_a_latest_attempt-1
 ```
 
 ## 4. B 片段 latest
+
+首轮即通过：原图缺录 0 帧。
 
 ```bash
 python3 ros2_ws/scripts/benchmark.py assets/clip_b.mp4 runs/task04_b_latest --policy latest --valid-age-ms 100
@@ -95,7 +117,7 @@ python3 ros2_ws/scripts/benchmark.py assets/clip_b.mp4 runs/task04_b_latest --po
 
 ```text
 settling 2s after subscriptions
-{'video': 'clip_b.mp4', 'policy': 'latest', 'published': 101, 'processed': 66, 'skipped': 35, 'received': 66, 'valid_age_ms': 100.0, 'valid_results': 66, 'over_valid_age': 0, 'age_p95_ms': 84.38, 'app_wait_p95_ms': 31.9, 'raw_recorded': 101, 'raw_missing': 0}
+{'video': 'clip_b.mp4', 'policy': 'latest', 'published': 101, 'processed': 67, 'skipped': 34, 'received': 67, 'valid_age_ms': 100.0, 'valid_results': 67, 'over_valid_age': 0, 'age_p95_ms': 86.57, 'app_wait_p95_ms': 32.3, 'raw_recorded': 101, 'raw_missing': 0}
 ```
 
 `task04_b_latest` rc=0
@@ -106,7 +128,15 @@ cat runs/task04_b_latest/summary.csv
 
 ```text
 video,policy,published,processed,skipped,received,valid_age_ms,valid_results,over_valid_age,age_p95_ms,app_wait_p95_ms,raw_recorded,raw_missing
-clip_b.mp4,latest,101,66,35,66,100.0,66,0,84.38,31.9,101,0
+clip_b.mp4,latest,101,67,34,67,100.0,67,0,86.57,32.3,101,0
+```
+
+```bash
+保留的各轮目录
+```
+
+```text
+/home/QYQ/rt_vision/rt-ros2-training-lab/runs/task04_task04_b_latest_attempt-1
 ```
 
 ## 5. 指标表
@@ -130,11 +160,11 @@ python3 (task 4 assertions)
 ```
 
 ```text
-A_fifo: published=116 raw_missing=0 age_p95_ms=462.68 over_valid_age=83 valid_results=3 received=86
-A_latest: published=116 raw_missing=0 age_p95_ms=84.42 over_valid_age=0 valid_results=77 received=77
-B_latest: published=101 raw_missing=0 age_p95_ms=84.38 over_valid_age=0 valid_results=66 received=66
-A_latest: valid_ratio=1.000 (>= 0.95) age_p95_ms=84.42
-B_latest: valid_ratio=1.000 (>= 0.95) age_p95_ms=84.38
+A_fifo: published=116 raw_missing=0 age_p95_ms=482.31 over_valid_age=83 valid_results=3 received=86
+A_latest: published=116 raw_missing=0 age_p95_ms=84.78 over_valid_age=0 valid_results=77 received=77
+B_latest: published=101 raw_missing=0 age_p95_ms=86.57 over_valid_age=0 valid_results=67 received=67
+A_latest: valid_ratio=1.000 (>= 0.95) age_p95_ms=84.78
+B_latest: valid_ratio=1.000 (>= 0.95) age_p95_ms=86.57
 metrics: {'片段': 'A', '策略': 'fifo', '订阅深度': '1', '结果有效期_ms': '100', '源端发布帧数': '116', '处理帧数': '86', '跳过帧数': '30', '预览收到结果数': '86', '有效结果数': '2', '结果年龄P95_ms': '482.61', '原图入包帧数': '116', '原图缺录帧数': '0', '是否满足预览要求': '否（over_valid_age=84, valid_results=2/86）', '是否满足复盘要求': '是'}
 metrics: {'片段': 'A', '策略': 'latest', '订阅深度': '1', '结果有效期_ms': '100', '源端发布帧数': '116', '处理帧数': '77', '跳过帧数': '39', '预览收到结果数': '77', '有效结果数': '77', '结果年龄P95_ms': '84.38', '原图入包帧数': '116', '原图缺录帧数': '0', '是否满足预览要求': '是', '是否满足复盘要求': '是'}
 metrics: {'片段': 'B', '策略': 'latest', '订阅深度': '1', '结果有效期_ms': '100', '源端发布帧数': '101', '处理帧数': '67', '跳过帧数': '34', '预览收到结果数': '67', '有效结果数': '67', '结果年龄P95_ms': '84.51', '原图入包帧数': '101', '原图缺录帧数': '0', '是否满足预览要求': '是', '是否满足复盘要求': '是'}
@@ -166,11 +196,8 @@ STATE lines after pause
 ```
 
 ```text
-STATE DETECTED
-STATE NO_DETECTION
 STATE STALE
 STATE STREAM_LOST
-STATE DETECTED
 STATE NO_DETECTION
 STATE DETECTED
 STATE NO_DETECTION
@@ -181,8 +208,8 @@ python3 (pause state assertions)
 ```
 
 ```text
-states=DETECTED -> NO_DETECTION -> STALE -> STREAM_LOST -> DETECTED -> NO_DETECTION -> DETECTED -> NO_DETECTION
-PAUSE_SEQUENCE_OK stale->stream_lost->DETECTED
+states=STALE -> STREAM_LOST -> NO_DETECTION -> DETECTED -> NO_DETECTION
+PAUSE_SEQUENCE_OK stale->stream_lost->NO_DETECTION
 ```
 
 `pause state assertions` rc=0

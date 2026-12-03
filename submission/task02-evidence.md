@@ -9,7 +9,7 @@ git rev-parse HEAD
 ```
 
 ```text
-c0740fdc7f8305d5cc5f0f682cf41ff5abdd4966
+0213ae9181920f9a914dea429f519c26ae09c167
 ```
 
 ```bash
@@ -17,7 +17,7 @@ git describe --always --tags
 ```
 
 ```text
-c0740fd
+0213ae9
 ```
 
 ```bash
@@ -33,7 +33,7 @@ printenv ROS_DOMAIN_ID
 ```
 
 ```text
-53
+54
 ```
 
 ```bash
@@ -47,19 +47,18 @@ ros2 launch ball_vision ball_pipeline.launch.py profile:=competition config:=/ho
 ```
 
 ```text
-[INFO] [launch]: All log files can be found below /home/QYQ/.ros/log/2026-12-03-14-26-04-136058-DESKTOP-UPNISAJ-171305
+[INFO] [launch]: All log files can be found below /home/QYQ/.ros/log/2026-12-03-16-01-35-004472-DESKTOP-UPNISAJ-191080
 [INFO] [launch]: Default logging verbosity is set to INFO
 [ball_pipeline] profile=competition config=/home/QYQ/rt_vision/rt-ros2-training-lab/cases/params/explicit_default.yaml
 [ball_pipeline] effective thresholds: hsv_low=[0, 65, 45] (来自默认值), hsv_high=[16, 255, 255] (来自默认值), minimum_fill=0.58 (来自配置), minimum_radius=7.0 (来自默认值), maximum_radius_fraction=0.13 (来自默认值)
-[INFO] [video_source-1]: process started with pid [171319]
-[INFO] [detector-2]: process started with pid [171320]
-[INFO] [preview-3]: process started with pid [171321]
-[video_source-1] [INFO] [1796279165.538358454] [video_source]: Source started at 30 fps
-[detector-2] [INFO] [1796279165.572977183] [detector]: Effective minimum_fill=0.58
-[detector-2] [INFO] [1796279165.777645596] [detector]: subscription_depth=10 pending_policy=inline
-[detector-2] [INFO] [1796279165.778736168] [detector]: pending_queue_capacity=0
-[preview-3] [INFO] [1796279166.786176138] [preview]: STATS received=0 valid=0 detected=0
-[preview-3] [INFO] [1796279167.765805422] [preview]: STATS received=0 valid=0 detected=0
+[INFO] [video_source-1]: process started with pid [191090]
+[INFO] [detector-2]: process started with pid [191091]
+[INFO] [preview-3]: process started with pid [191092]
+[detector-2] [INFO] [1796284895.778097390] [detector]: Effective minimum_fill=0.58
+[video_source-1] [INFO] [1796284895.848374378] [video_source]: Source started at 30 fps
+[detector-2] [INFO] [1796284895.965661654] [detector]: subscription_depth=10 pending_policy=inline
+[detector-2] [INFO] [1796284895.966580117] [detector]: pending_queue_capacity=0
+[preview-3] [INFO] [1796284897.005771298] [preview]: STATS received=0 valid=0 detected=0
 ```
 
 ```bash
@@ -91,7 +90,7 @@ ros2 launch ball_vision ball_pipeline.launch.py profile:=competition config:=/ho
 ```
 
 ```text
-[INFO] [launch]: All log files can be found below /home/QYQ/.ros/log/2026-12-03-14-26-13-006000-DESKTOP-UPNISAJ-171621
+[INFO] [launch]: All log files can be found below /home/QYQ/.ros/log/2026-12-03-16-01-42-601663-DESKTOP-UPNISAJ-191354
 [INFO] [launch]: Default logging verbosity is set to INFO
 [ERROR] [launch]: Caught exception in launch (see debug for traceback): Configuration validation failed: /home/QYQ/rt_vision/rt-ros2-training-lab/cases/params/wrong_node.yaml: top-level node name(s) ['old_detector'] do not match detector or /detector; these overrides will not take effect
 ```
@@ -113,7 +112,7 @@ ros2 launch ball_vision ball_pipeline.launch.py profile:=competition config:=/ho
 ```
 
 ```text
-[INFO] [launch]: All log files can be found below /home/QYQ/.ros/log/2026-12-03-14-26-13-973598-DESKTOP-UPNISAJ-171629
+[INFO] [launch]: All log files can be found below /home/QYQ/.ros/log/2026-12-03-16-01-43-481214-DESKTOP-UPNISAJ-191362
 [INFO] [launch]: Default logging verbosity is set to INFO
 [ERROR] [launch]: Caught exception in launch (see debug for traceback): Configuration validation failed: /home/QYQ/rt_vision/rt-ros2-training-lab/cases/params/wrong_type.yaml: minimum_fill: 声明为 double，实际给的是 integer (value=1); expected float
 ```
@@ -177,9 +176,9 @@ python3 - <<'PY' (parse source.csv/preview.csv)
 ```text
 | frame | stamp_ns | detections |
 | --- | --- | --- |
-| 80 | 1796279181814392257 | 1 |
-| 312 | 1796279189547896238 | 0 |
-| 428 | 1796279193414523076 | 0 |
+| 80 | 1796284911491145082 | 1 |
+| 312 | 1796284919224590476 | 0 |
+| 428 | 1796284923091966052 | 0 |
 ```
 
 frame 80 是第一圈素材第 80 帧；312/428 是第三、四圈的全局播放帧号（每圈 116 帧）。改参在第一圈结束后进行，并用 ros2 param get 确认 1.0 生效后才继续取样，因此 80 为改参前、312/428 为改参后；第二圈的第 80 帧（196）可能正好落在改参生效瞬间，不作为判据。
