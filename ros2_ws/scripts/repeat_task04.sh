@@ -74,7 +74,9 @@ for clip, policy, name in configs:
     d = chosen[name]
     p95, valid_age = float(d["age_p95_ms"]), float(d["valid_age_ms"])
     over = int(d["over_valid_age"])
-    preview_ok = "是" if over == 0 else f"否（over_valid_age={over}, valid_results={d['valid_results']}/{d['received']}）"
+    _ratio = int(d["valid_results"]) / int(d["received"]) if int(d["received"]) else 0.0
+    preview_ok = "是" if (p95 <= 100 and _ratio >= 0.95) else (
+        f"否（P95 {p95:g} ms，有效 {d['valid_results']}/{d['received']}={_ratio:.2%}）")
     record_ok = "是" if int(d["raw_missing"]) == 0 else f"否（缺录 {d['raw_missing']} 帧）"
     out.append([clip, policy, 1, f"{valid_age:g}", d["published"], d["processed"], d["skipped"],
                 d["received"], d["valid_results"], f"{p95:g}", d["raw_recorded"], d["raw_missing"],

@@ -26,8 +26,8 @@ FOOTER = [
     "topics: /camera/image_raw = sensor_msgs/Image (bgr8, BEST_EFFORT)",
     "        /ball/detection = vision_msgs/Detection2DArray (RELIABLE)",
     "detection header.stamp / frame_id are inherited from the source image (camera_optical_frame)",
-    "publishers of /camera/image_raw: video mode 1 (video_source) | bag mode pre-play 0 -> play 1 (rosbag2_player)",
-    "vs reference bag: paired 116, unpaired 0, max box diff 0 px | green box = detector output",
+    "publishers of /camera/image_raw: video 1 (video_source, BEST_EFFORT) | bag play 1 (rosbag2_player, RELIABLE)",
+    "detector subscribes BEST_EFFORT in both modes | vs reference bag: paired 116, unpaired 0, max box diff 0 px",
 ]
 
 
@@ -49,7 +49,7 @@ def main():
     height = HEADER_H + IMG_H + CAP_H + FOOTER_H + M
     canvas = np.full((height, width, 3), 28, dtype=np.uint8)
 
-    cv2.putText(canvas, "Task 1 - clip A acceptance frames (video source mode, competition config)",
+    cv2.putText(canvas, "Task 1 - clip A acceptance frames (bag replay mode, competition config)",
                 (M, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.62, (240, 240, 240), 1, cv2.LINE_AA)
     cv2.putText(canvas, "frames 80 / 94 / 104 = ball visible / fully out of frame / re-entering",
                 (M, 54), cv2.FONT_HERSHEY_SIMPLEX, 0.48, (170, 170, 170), 1, cv2.LINE_AA)

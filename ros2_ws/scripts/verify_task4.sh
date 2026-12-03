@@ -322,8 +322,8 @@ STEP="repeat evidence"
   echo '`benchmark.py --settle-seconds 2`：录包报告已订阅两个话题后再等 2 秒才供图，避免启动竞态。'
   echo '`ros2_ws/scripts/repeat_task04.sh` 每种配置跑 3 次，归档两轮共 18 次'
   echo '（逐次数据 `submission/task04-stability.md`，第一轮原始日志 `submission/task04-round1.log`）：'
-  echo '三组原图缺录每次都是 0；latest 的 P95 稳定在 83–86 ms，18 次里 17 次零超期、'
-  echo '1 次出现 1 条略超 100 ms（该次 P95 仍为 85.3 ms）；fifo 基线每次超期 83–84、P95 459–483 ms。'
+  echo '三组原图缺录每次都是 0（18/18）。18 次 = 6 次 fifo + 12 次 latest；latest 12 次里 11 次零超期，'
+  echo '1 次为 76/77 条有效（98.70%，P95 85.27 ms），仍满足 95% 判据；fifo 基线每次超期 83–84、P95 459–483 ms。'
   echo
   metric_line=$(python3 - <<'PY2'
 import csv
