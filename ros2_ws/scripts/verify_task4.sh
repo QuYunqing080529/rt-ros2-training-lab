@@ -323,7 +323,7 @@ STEP="repeat evidence"
   echo '`ros2_ws/scripts/repeat_task04.sh` 每种配置跑 3 次，归档两轮共 18 次'
   echo '（逐次数据 `submission/task04-stability.md`，第一轮原始日志 `submission/task04-round1.log`）：'
   echo '三组原图缺录每次都是 0（18/18）。18 次 = 6 次 fifo + 12 次 latest；latest 12 次里 11 次零超期，'
-  echo '1 次为 76/77 条有效（98.70%，P95 85.27 ms），仍满足 95% 判据；fifo 基线每次超期 83–84、P95 459–483 ms。'
+  echo '1 次为 76/77 条有效（98.70%，P95 85.27 ms），仍满足 95% 判据；fifo 基线每次超期 83–84、P95 459.18–483.59 ms。'
   echo
   metric_line=$(python3 - <<'PY2'
 import csv

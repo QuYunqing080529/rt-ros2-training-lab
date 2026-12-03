@@ -23,10 +23,10 @@ HEADER_H, CAP_H, FOOTER_H = 64, 92, 148
 WANTED = ("80", "94", "104")
 
 FOOTER = [
-    "topics: /camera/image_raw = sensor_msgs/Image (bgr8, BEST_EFFORT)",
-    "        /ball/detection = vision_msgs/Detection2DArray (RELIABLE)",
+    "topics: /camera/image_raw = sensor_msgs/Image (bgr8)",
+    "        /ball/detection = vision_msgs/Detection2DArray",
     "detection header.stamp / frame_id are inherited from the source image (camera_optical_frame)",
-    "publishers of /camera/image_raw: video 1 (video_source, BEST_EFFORT) | bag play 1 (rosbag2_player, RELIABLE)",
+    "endpoints: video publisher video_source = BEST_EFFORT | bag playback publisher rosbag2_player = RELIABLE",
     "detector subscribes BEST_EFFORT in both modes | vs reference bag: paired 116, unpaired 0, max box diff 0 px",
 ]
 

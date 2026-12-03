@@ -43,10 +43,14 @@ def row_for(label, policy, path):
     raw_missing = int(data["raw_missing"])
     raw_recorded = int(data["raw_recorded"])
     published = int(data["published"])
-    preview_ok = over == 0 and valid == received
+    # 与 verify_task4.sh / repeat_task04.sh 同一判据：P95 <= 有效期，且至少 95% 的结果在有效期内。
+    p95 = float(data["age_p95_ms"])
+    valid_age = float(data["valid_age_ms"])
+    ratio = (valid / received) if received else 0.0
+    preview_ok = p95 <= valid_age and ratio >= 0.95
     review_ok = raw_missing == 0
     preview_text = "是" if preview_ok else (
-        f"否（over_valid_age={over}, valid_results={valid}/{received}）"
+        f"否（P95 {p95:g} ms，有效 {valid}/{received}={ratio:.2%}）"
     )
     review_text = "是" if review_ok else (
         f"否（raw_missing={raw_missing}, raw_recorded={raw_recorded}/{published}）"
