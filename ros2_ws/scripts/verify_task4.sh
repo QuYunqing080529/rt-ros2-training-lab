@@ -143,7 +143,7 @@ append_cmd_output "cat ros2_ws/install/share/ball_vision/config/debug.yaml" \
 
 run_benchmark() {
   local label=$1 video=$2 directory=$3 policy=$4
-  local out="$RUNS/task04_${label}.out"
+  local out=""
   local summary="$ROOT/$directory/summary.csv"
   local command="python3 ros2_ws/scripts/benchmark.py $video $directory --policy $policy --valid-age-ms 100"
   local rc=0 attempt missing first_missing="" passed=""
@@ -152,6 +152,7 @@ run_benchmark() {
     # 每轮写独立目录：首轮 attempt-1、重跑 attempt-2，各自的 summary.csv /
     # missing_raw.csv / launch.log / 录包都保留，便于事后定位丢帧。
     attempt_dir="$RUNS/${label}_attempt-${attempt}"
+    out="$RUNS/${label}_attempt-${attempt}.out"
     rm -rf "$attempt_dir"
     set +e
     python3 ros2_ws/scripts/benchmark.py "$video" "$attempt_dir" --policy "$policy" --valid-age-ms 100 >"$out" 2>&1
@@ -181,7 +182,7 @@ run_benchmark() {
   [[ "$rc" == "0" ]] || fail "$label benchmark exited with $rc"
   [[ -f "$summary" ]] || fail "$label summary.csv missing"
   append_cmd_output "cat $directory/summary.csv" "$(cat "$summary")"
-  append_cmd_output "保留的各轮目录" "$(ls -d "$RUNS/task04_${label}_attempt-"* 2>/dev/null || echo none)"
+  append_cmd_output "保留的各轮产物" "$(ls -d "$RUNS/${label}_attempt-"* 2>/dev/null || echo none)"
 }
 
 STEP="benchmark A fifo"
