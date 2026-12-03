@@ -9,7 +9,7 @@ git rev-parse HEAD
 ```
 
 ```text
-12eaacceebd41dda4768422e743ebc44f278a7db
+7fd0185b50a01480cada1d6f2f732145f8225463
 ```
 
 ```bash
@@ -17,7 +17,7 @@ git describe --always --tags
 ```
 
 ```text
-12eaacc
+7fd0185
 ```
 
 ```bash
@@ -25,7 +25,7 @@ printenv ROS_DOMAIN_ID
 ```
 
 ```text
-50
+51
 ```
 
 ```bash
@@ -51,7 +51,7 @@ python3 ros2_ws/scripts/benchmark.py assets/clip_a.mp4 runs/task04_a_fifo --poli
 
 ```text
 settling 2s after subscriptions
-{'video': 'clip_a.mp4', 'policy': 'fifo', 'published': 116, 'processed': 86, 'skipped': 30, 'received': 86, 'valid_age_ms': 100.0, 'valid_results': 3, 'over_valid_age': 83, 'age_p95_ms': 475.72, 'app_wait_p95_ms': 423.97, 'raw_recorded': 116, 'raw_missing': 0}
+{'video': 'clip_a.mp4', 'policy': 'fifo', 'published': 116, 'processed': 85, 'skipped': 31, 'received': 85, 'valid_age_ms': 100.0, 'valid_results': 2, 'over_valid_age': 83, 'age_p95_ms': 465.95, 'app_wait_p95_ms': 403.74, 'raw_recorded': 116, 'raw_missing': 0}
 ```
 
 `task04_a_fifo` rc=0
@@ -62,7 +62,7 @@ cat runs/task04_a_fifo/summary.csv
 
 ```text
 video,policy,published,processed,skipped,received,valid_age_ms,valid_results,over_valid_age,age_p95_ms,app_wait_p95_ms,raw_recorded,raw_missing
-clip_a.mp4,fifo,116,86,30,86,100.0,3,83,475.72,423.97,116,0
+clip_a.mp4,fifo,116,85,31,85,100.0,2,83,465.95,403.74,116,0
 ```
 
 ## 3. A 片段 latest
@@ -73,7 +73,7 @@ python3 ros2_ws/scripts/benchmark.py assets/clip_a.mp4 runs/task04_a_latest --po
 
 ```text
 settling 2s after subscriptions
-{'video': 'clip_a.mp4', 'policy': 'latest', 'published': 116, 'processed': 77, 'skipped': 39, 'received': 77, 'valid_age_ms': 100.0, 'valid_results': 77, 'over_valid_age': 0, 'age_p95_ms': 84.21, 'app_wait_p95_ms': 32.55, 'raw_recorded': 116, 'raw_missing': 0}
+{'video': 'clip_a.mp4', 'policy': 'latest', 'published': 116, 'processed': 72, 'skipped': 44, 'received': 72, 'valid_age_ms': 100.0, 'valid_results': 70, 'over_valid_age': 2, 'age_p95_ms': 95.21, 'app_wait_p95_ms': 31.33, 'raw_recorded': 116, 'raw_missing': 0}
 ```
 
 `task04_a_latest` rc=0
@@ -84,7 +84,7 @@ cat runs/task04_a_latest/summary.csv
 
 ```text
 video,policy,published,processed,skipped,received,valid_age_ms,valid_results,over_valid_age,age_p95_ms,app_wait_p95_ms,raw_recorded,raw_missing
-clip_a.mp4,latest,116,77,39,77,100.0,77,0,84.21,32.55,116,0
+clip_a.mp4,latest,116,72,44,72,100.0,70,2,95.21,31.33,116,0
 ```
 
 ## 4. B 片段 latest
@@ -95,7 +95,7 @@ python3 ros2_ws/scripts/benchmark.py assets/clip_b.mp4 runs/task04_b_latest --po
 
 ```text
 settling 2s after subscriptions
-{'video': 'clip_b.mp4', 'policy': 'latest', 'published': 101, 'processed': 67, 'skipped': 34, 'received': 67, 'valid_age_ms': 100.0, 'valid_results': 67, 'over_valid_age': 0, 'age_p95_ms': 83.98, 'app_wait_p95_ms': 32.09, 'raw_recorded': 101, 'raw_missing': 0}
+{'video': 'clip_b.mp4', 'policy': 'latest', 'published': 101, 'processed': 66, 'skipped': 35, 'received': 66, 'valid_age_ms': 100.0, 'valid_results': 66, 'over_valid_age': 0, 'age_p95_ms': 84.35, 'app_wait_p95_ms': 30.5, 'raw_recorded': 101, 'raw_missing': 0}
 ```
 
 `task04_b_latest` rc=0
@@ -106,7 +106,7 @@ cat runs/task04_b_latest/summary.csv
 
 ```text
 video,policy,published,processed,skipped,received,valid_age_ms,valid_results,over_valid_age,age_p95_ms,app_wait_p95_ms,raw_recorded,raw_missing
-clip_b.mp4,latest,101,67,34,67,100.0,67,0,83.98,32.09,101,0
+clip_b.mp4,latest,101,66,35,66,100.0,66,0,84.35,30.5,101,0
 ```
 
 ## 5. 指标表
@@ -130,11 +130,11 @@ python3 (task 4 assertions)
 ```
 
 ```text
-A_fifo: published=116 raw_missing=0 age_p95_ms=475.72 over_valid_age=83 valid_results=3 received=86
-A_latest: published=116 raw_missing=0 age_p95_ms=84.21 over_valid_age=0 valid_results=77 received=77
-B_latest: published=101 raw_missing=0 age_p95_ms=83.98 over_valid_age=0 valid_results=67 received=67
-A_latest: valid_ratio=1.000 (>= 0.95) age_p95_ms=84.21
-B_latest: valid_ratio=1.000 (>= 0.95) age_p95_ms=83.98
+A_fifo: published=116 raw_missing=0 age_p95_ms=465.95 over_valid_age=83 valid_results=2 received=85
+A_latest: published=116 raw_missing=0 age_p95_ms=95.21 over_valid_age=2 valid_results=70 received=72
+B_latest: published=101 raw_missing=0 age_p95_ms=84.35 over_valid_age=0 valid_results=66 received=66
+A_latest: valid_ratio=0.972 (>= 0.95) age_p95_ms=95.21
+B_latest: valid_ratio=1.000 (>= 0.95) age_p95_ms=84.35
 metrics: {'片段': 'A', '策略': 'fifo', '订阅深度': '1', '结果有效期_ms': '100', '源端发布帧数': '116', '处理帧数': '86', '跳过帧数': '30', '预览收到结果数': '86', '有效结果数': '2', '结果年龄P95_ms': '482.61', '原图入包帧数': '116', '原图缺录帧数': '0', '是否满足预览要求': '否（over_valid_age=84, valid_results=2/86）', '是否满足复盘要求': '是'}
 metrics: {'片段': 'A', '策略': 'latest', '订阅深度': '1', '结果有效期_ms': '100', '源端发布帧数': '116', '处理帧数': '77', '跳过帧数': '39', '预览收到结果数': '77', '有效结果数': '77', '结果年龄P95_ms': '84.38', '原图入包帧数': '116', '原图缺录帧数': '0', '是否满足预览要求': '是', '是否满足复盘要求': '是'}
 metrics: {'片段': 'B', '策略': 'latest', '订阅深度': '1', '结果有效期_ms': '100', '源端发布帧数': '101', '处理帧数': '67', '跳过帧数': '34', '预览收到结果数': '67', '有效结果数': '67', '结果年龄P95_ms': '84.51', '原图入包帧数': '101', '原图缺录帧数': '0', '是否满足预览要求': '是', '是否满足复盘要求': '是'}
@@ -166,9 +166,9 @@ STATE lines after pause
 ```
 
 ```text
+STATE DETECTED
 STATE STALE
 STATE STREAM_LOST
-STATE NO_DETECTION
 STATE DETECTED
 STATE NO_DETECTION
 ```
@@ -178,8 +178,8 @@ python3 (pause state assertions)
 ```
 
 ```text
-states=STALE -> STREAM_LOST -> NO_DETECTION -> DETECTED -> NO_DETECTION
-PAUSE_SEQUENCE_OK stale->stream_lost->NO_DETECTION
+states=DETECTED -> STALE -> STREAM_LOST -> DETECTED -> NO_DETECTION
+PAUSE_SEQUENCE_OK stale->stream_lost->DETECTED
 ```
 
 `pause state assertions` rc=0
@@ -193,7 +193,7 @@ PAUSE_SEQUENCE_OK stale->stream_lost->NO_DETECTION
 `ros2_ws/scripts/repeat_task04.sh` 每种配置跑 3 次，归档两轮共 18 次
 （逐次数据 `submission/task04-stability.md`，第一轮原始日志 `submission/task04-round1.log`）：
 三组原图缺录每次都是 0（18/18）。18 次 = 6 次 fifo + 12 次 latest；latest 12 次里 11 次零超期，
-1 次为 76/77 条有效（98.70%，P95 85.27 ms），仍满足 95% 判据；fifo 基线每次超期 83–84、P95 459–483 ms。
+1 次为 76/77 条有效（98.70%，P95 85.27 ms），仍满足 95% 判据；fifo 基线每次超期 83–84、P95 459.18–483.59 ms。
 
 指标表取最近一轮每组 P95 的中位那次（fifo 482.61 ms、A/latest 84.38 ms、B/latest 84.51 ms）。
 
